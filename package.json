@@ -1,0 +1,16 @@
+{
+  "name": "thanksgiving-trivia-server",
+  "version": "1.0.0",
+  "description": "Web server for Thanksgiving Trivia Showdown: serves the game and relays messages between host and players.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "license": "MIT"
+}
