@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thanksgiving Trivia Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script>/* PeerJS is only needed when the game is opened as a local file */
+if(!/^https?:$/.test(location.protocol)||window.__PEER_OPTS__)document.write('<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"><\/script>');</script>
+<style>
+
+:root{--bg:#1d0b0d;--cran:#a3203a;--pump:#e8743b;--gold:#f4b942;--cream:#fff4e0;--sage:#86a861;--red:#e5484d;--card:rgba(255,244,224,.06);--line:rgba(255,244,224,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'DM Sans',system-ui,-apple-system,Segoe UI,sans-serif;color:var(--cream);
+  background:radial-gradient(1100px 800px at 15% -10%,#62201f 0%,transparent 60%),radial-gradient(900px 700px at 105% 110%,#70360f 0%,transparent 55%),var(--bg);
+  overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text}
+h1,h2,h3{font-family:'Fraunces',Georgia,'Times New Roman',serif}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:none}
+kbd{font-family:inherit;font-size:.72em;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);margin-left:6px;opacity:.8}
+
+#leaves{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.leaf{position:absolute;top:-60px;opacity:.16;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,-60px) rotate(0)}25%{transform:translate(40px,25vh) rotate(90deg)}50%{transform:translate(-30px,50vh) rotate(180deg)}75%{transform:translate(35px,75vh) rotate(270deg)}100%{transform:translate(0,110vh) rotate(360deg)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+#app{position:relative;z-index:2;display:grid;grid-template-columns:1fr 320px;grid-template-rows:60px 1fr;height:100vh;height:100dvh}
+#app.nopanel{grid-template-columns:1fr}
+#app.nopanel #panel{display:none}
+#topbar{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.22);backdrop-filter:blur(8px)}
+.brand{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:20px;white-space:nowrap}
+.brand span{color:var(--gold)}
+.roundtag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);white-space:nowrap}
+.roundtag.double{background:linear-gradient(90deg,var(--pump),var(--cran))}
+.roundtag.final{background:linear-gradient(90deg,var(--gold),var(--pump));color:#2b1410;font-weight:700}
+.progress{flex:1;height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--pump),var(--cran));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.plabel{font-size:14px;opacity:.8;white-space:nowrap}
+.iconbtn{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.07);font-size:17px;display:grid;place-items:center}
+.iconbtn:hover{background:rgba(255,255,255,.16)}
+#stage{position:relative;overflow:auto;padding:26px 36px 22px;display:flex;flex-direction:column}
+#panel{border-left:1px solid var(--line);background:rgba(0,0,0,.2);padding:22px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+
+.btn{padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;background:rgba(255,255,255,.09);transition:transform .15s,background .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--pump),var(--cran));box-shadow:0 8px 24px rgba(163,32,58,.35)}
+.btn.gold{background:var(--gold);color:#2b1410}
+.btn.ghost{border:1px solid var(--line);background:transparent}
+.enter{animation:enter .55s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes enter{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.stagger>*{animation:enter .5s cubic-bezier(.2,.9,.25,1.1) both}
+.stagger>*:nth-child(1){animation-delay:.05s}.stagger>*:nth-child(2){animation-delay:.12s}.stagger>*:nth-child(3){animation-delay:.19s}
+.stagger>*:nth-child(4){animation-delay:.26s}.stagger>*:nth-child(5){animation-delay:.33s}.stagger>*:nth-child(6){animation-delay:.40s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+
+/* start */
+.setup{max-width:960px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:22px;padding-bottom:30px}
+.hero{text-align:center}
+.hero .emoji{font-size:62px;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.hero h1{font-size:clamp(38px,6vw,74px);line-height:1;font-weight:900;margin-top:4px;background:linear-gradient(90deg,var(--gold),var(--pump) 50%,#ff8a8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{opacity:.8;font-size:18px;margin-top:10px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.rule b{display:block;font-family:'Fraunces',Georgia,serif;font-size:30px;color:var(--gold)}
+.rule span{opacity:.85;font-size:15px}
+.panelbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.panelbox h3{font-size:21px;margin-bottom:12px}
+.panelbox p{opacity:.82;font-size:15px;line-height:1.55}
+.fx{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:clamp(18px,2.3vw,27px);text-align:center;padding:10px;border-radius:14px;background:rgba(0,0,0,.25)}
+.fx span{color:var(--gold)}
+.fxrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.fxrow div{text-align:center;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 4px;font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:21px;color:var(--gold)}
+.fxrow b{display:block;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--cream);opacity:.7;font-weight:500}
+.fair{border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.08)}
+.namerow{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.namerow input{background:rgba(0,0,0,.3);border:2px solid var(--line);border-radius:14px;color:var(--cream);font:700 20px 'DM Sans',sans-serif;padding:14px 18px;outline:none;width:min(360px,90vw);text-align:center}
+.namerow input:focus{border-color:var(--gold)}
+.bigstart{font-size:25px;padding:20px 60px;border-radius:999px;font-family:'Fraunces',Georgia,serif;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--pump) 55%,var(--cran));color:#fff;box-shadow:0 14px 40px rgba(232,116,59,.45);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 14px 40px rgba(232,116,59,.45)}50%{box-shadow:0 14px 60px rgba(244,185,66,.75)}}
+.best{text-align:center;opacity:.7;font-size:14px}
+
+/* splash */
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.splash .kicker{letter-spacing:.3em;text-transform:uppercase;font-size:14px;color:var(--gold)}
+.splash h1{font-size:clamp(50px,9vw,124px);line-height:.95;font-weight:900}
+.splash h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--pump),#ff7b7b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash p{font-size:20px;opacity:.85;max-width:620px}
+.splash .bigicon{font-size:86px;animation:bob 2.4s ease-in-out infinite}
+
+/* question */
+.q{flex:1;display:flex;flex-direction:column;gap:20px;min-height:0}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qnum{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:22px}
+.qnum small{opacity:.5;font-size:.7em}
+.chip{font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08)}
+.chip.pts{background:var(--gold);color:#2b1410;font-weight:700}
+.q.double .chip.pts{background:linear-gradient(90deg,var(--pump),var(--cran));color:#fff;animation:glow 1.6s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 rgba(232,116,59,0)}50%{box-shadow:0 0 22px rgba(232,116,59,.8)}}
+.qmain{display:flex;align-items:center;gap:30px}
+.qtext{font-size:clamp(24px,3.3vw,48px);line-height:1.15;font-weight:800;flex:1}
+.tcol{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.timer{position:relative;width:140px;height:140px}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .track{stroke:rgba(255,255,255,.1)}
+.timer .ring{stroke:var(--gold);stroke-linecap:round;transition:stroke .3s}
+.timer .num{position:absolute;inset:0;display:grid;place-items:center;font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:54px}
+.timer.warn .ring{stroke:var(--red)}
+.timer.warn .num{color:var(--red);animation:beat 1s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}}
+.worth{--p:100%;width:140px;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:8px 6px 10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);position:relative;overflow:hidden}
+.worth::after{content:'';position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:linear-gradient(90deg,var(--cran),var(--gold))}
+.worth b{display:block;font-family:'Fraunces',Georgia,serif;font-size:28px;letter-spacing:0;color:var(--gold);line-height:1.1}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-size:clamp(17px,1.8vw,25px);font-weight:600;text-align:left;transition:all .35s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden;min-height:76px}
+.opts:not(.done) .opt:hover{border-color:var(--gold);transform:translateY(-3px);background:rgba(244,185,66,.1)}
+.opts:not(.done) .opt:active{transform:scale(.98)}
+.opt .L{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:23px;color:#2b1410}
+.opt:nth-child(1) .L{background:#f4b942}.opt:nth-child(2) .L{background:#e8743b}.opt:nth-child(3) .L{background:#86a861}.opt:nth-child(4) .L{background:#d98aa0}
+.opts.done .opt{cursor:default}
+.opts.done .opt.dim{opacity:.28;transform:scale(.97);filter:saturate(.3)}
+.opts.done .opt.correct{background:linear-gradient(135deg,rgba(134,168,97,.45),rgba(134,168,97,.15));border-color:var(--sage);transform:scale(1.03);box-shadow:0 0 0 4px rgba(134,168,97,.25)}
+.opts.done .opt.dim.wrong{opacity:1;filter:none;border-color:var(--red);background:rgba(229,72,77,.22);animation:shake .5s}
+.opt::after{position:absolute;right:20px;font-size:28px}
+.opts.done .opt.correct::after{content:'✓';color:#d7f5b5;animation:pop .5s .1s both}
+.opts.done .opt.wrong::after{content:'✗';color:#ffb3b3;animation:pop .5s both}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.4)}to{transform:scale(1)}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.result{display:none;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;font-size:20px;font-weight:600}
+.result.show{display:flex;animation:enter .4s both}
+.result.ok{background:rgba(134,168,97,.2);border:1px solid var(--sage)}
+.result.bad{background:rgba(229,72,77,.15);border:1px solid rgba(229,72,77,.6)}
+.result strong{font-family:'Fraunces',Georgia,serif;font-size:30px;color:var(--gold)}
+.result span{opacity:.7;font-size:15px}
+.fact{background:rgba(244,185,66,.1);border:1px dashed rgba(244,185,66,.5);border-radius:14px;padding:12px 16px;font-size:16px;display:none}
+.fact.show{display:block;animation:enter .5s both}
+.nextrow{margin-top:auto;display:flex;justify-content:flex-end;padding-top:6px}
+.nextrow .btn{visibility:hidden;font-size:19px;padding:16px 34px}
+.nextrow .btn.show{visibility:visible;animation:enter .4s both}
+.stamp{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-8deg) scale(0);font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(46px,7vw,96px);color:var(--red);border:8px solid var(--red);padding:6px 26px;border-radius:16px;background:rgba(29,11,13,.85);pointer-events:none;z-index:5;opacity:0;white-space:nowrap}
+.stamp.show{animation:stamp 1.6s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-8deg) scale(2.4);opacity:0}15%{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
+
+/* side panel */
+.pname{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scorecard{border-radius:18px;padding:16px 18px;background:linear-gradient(160deg,rgba(244,185,66,.18),rgba(163,32,58,.15));border:1px solid rgba(244,185,66,.4);position:relative;overflow:hidden}
+.scorecard .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.scorecard .big{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:48px;line-height:1.05;font-variant-numeric:tabular-nums}
+.scorecard .big.neg{color:#ff8b8b}
+.scorecard.bump{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.05);box-shadow:0 0 30px rgba(134,168,97,.5)}}
+.scorecard.drop{animation:drop .6s}
+@keyframes drop{30%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+.floatpts{position:absolute;right:16px;top:12px;font-weight:900;font-family:'Fraunces',Georgia,serif;font-size:24px;color:#c9f29b;animation:floatup 1.3s forwards;pointer-events:none}
+.floatpts.neg{color:#ff8b8b}
+@keyframes floatup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:'Fraunces',Georgia,serif;font-size:26px}
+.stat span{font-size:12px;opacity:.7;letter-spacing:.06em;text-transform:uppercase}
+.stat.fire b{color:var(--pump)}
+.strikes{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.strikes .dots{display:flex;gap:6px}
+.strikes .dots i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.2)}
+.strikes .dots i.on{background:var(--red);border-color:var(--red)}
+.history{display:flex;flex-wrap:wrap;gap:4px}
+.history i{width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.08)}
+.history i.ok{background:var(--sage)}.history i.bad{background:var(--red)}.history i.cheat{background:#7a2c8f}
+.panelfoot{margin-top:auto;font-size:12px;opacity:.55;line-height:1.6}
+
+/* wager */
+.wager{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.wager h1{font-size:clamp(40px,6vw,76px);font-weight:900}
+.wager .sub{opacity:.8;font-size:18px;max-width:600px}
+.wbox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;width:min(560px,100%)}
+.wval{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(50px,8vw,84px);color:var(--gold);line-height:1}
+.wbox input[type=range]{width:100%;margin:20px 0 12px;accent-color:var(--pump);height:30px}
+.wquick{display:flex;gap:8px}
+.wquick button{flex:1;padding:10px 0;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700}
+.wquick button.all{background:linear-gradient(135deg,var(--gold),var(--pump));color:#2b1410}
+
+/* results */
+.results{flex:1;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding-bottom:20px}
+.results .trophy{font-size:70px;animation:bob 2.4s infinite}
+.results h1{font-size:clamp(40px,6vw,80px);font-weight:900;line-height:1}
+.results .final{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(56px,10vw,110px);background:linear-gradient(90deg,var(--gold),var(--pump));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.results .title{font-size:22px;padding:8px 18px;border-radius:99px;background:rgba(244,185,66,.15);border:1px solid rgba(244,185,66,.5)}
+.rstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(820px,100%)}
+.badge{padding:8px 16px;border-radius:99px;font-weight:700}
+.badge.clean{background:rgba(134,168,97,.2);border:1px solid var(--sage)}
+.badge.dirty{background:rgba(229,72,77,.18);border:1px solid var(--red)}
+.dq{font-size:clamp(44px,8vw,90px);font-family:'Fraunces',Georgia,serif;font-weight:900;color:var(--red)}
+
+/* fair play overlay */
+#guard{position:fixed;inset:0;z-index:100;background:rgba(20,5,8,.96);display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+#guard.show{display:flex}
+#guard .box{max-width:560px;display:flex;flex-direction:column;gap:16px;align-items:center}
+#guard .icon{font-size:72px}
+#guard h2{font-size:clamp(34px,6vw,54px);color:var(--red)}
+#guard p{font-size:18px;opacity:.85;line-height:1.5}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  #app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;height:auto;min-height:100dvh}
+  #panel{order:-1;grid-row:2;border-left:none;border-bottom:1px solid var(--line);padding:10px 14px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+  #panel .pname,#panel .history,#panel .panelfoot{display:none}
+  .scorecard{padding:8px 14px;flex:1}.scorecard .big{font-size:30px}
+  .stats{display:flex;gap:6px}.stat{padding:6px 10px}.stat b{font-size:18px}
+  #panel .stat:nth-child(3),#panel .stat:nth-child(4){display:none}
+  #topbar .roundtag{font-size:10px;padding:5px 9px}
+  .strikes{padding:8px 10px}
+  #stage{grid-row:3;padding:16px}
+  #topbar{flex-wrap:wrap;padding:10px 14px;gap:10px}
+  .brand{font-size:17px}.progress{order:5;flex-basis:100%}
+  .opts{grid-template-columns:1fr}
+  .qmain{flex-direction:row;align-items:flex-start;gap:14px}
+  .timer{width:86px;height:86px}.timer .num{font-size:34px}
+  .worth{width:86px}.worth b{font-size:19px}
+  .rules,.rstats{grid-template-columns:1fr 1fr}
+  .fxrow div{font-size:16px}
+}
+
+/* ===== join / lobby ===== */
+.joincard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;width:min(520px,100%);margin:0 auto}
+.joincard label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.joincard input{background:rgba(0,0,0,.3);border:2px solid var(--line);border-radius:14px;color:var(--cream);font:700 20px 'DM Sans',sans-serif;padding:14px 18px;outline:none;width:100%}
+.joincard input:focus{border-color:var(--gold)}
+.joincard input.code{font:900 34px 'Fraunces',Georgia,serif;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+.joincard .err{color:#ff9b9b;min-height:20px;font-size:15px;text-align:center}
+.minirules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(820px,100%);margin:0 auto}
+.minirules div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;opacity:.9}
+.minirules b{display:block;font-family:'Fraunces',Georgia,serif;font-size:20px;color:var(--gold)}
+.hostlink{position:fixed;left:14px;bottom:14px;z-index:30;font-size:13px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line);opacity:.55;transition:.2s}
+.hostlink:hover{opacity:1}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(10,3,5,.82);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal .box{background:#2a1013;border:1px solid var(--line);border-radius:22px;padding:26px;width:min(420px,100%);display:flex;flex-direction:column;gap:12px;animation:enter .35s both}
+.modal input{background:rgba(0,0,0,.35);border:2px solid var(--line);border-radius:12px;color:var(--cream);font:800 24px 'DM Sans',sans-serif;letter-spacing:.15em;text-align:center;padding:12px;outline:none;text-transform:uppercase}
+.modal input:focus{border-color:var(--gold)}
+.lobby{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.lobby h1{font-size:clamp(36px,6vw,66px);font-weight:900}
+.lobby .wait{font-size:20px;opacity:.85}
+.dots3 span{animation:blink 1.4s infinite both;font-size:30px}.dots3 span:nth-child(2){animation-delay:.2s}.dots3 span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.lobbylist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:700px}
+.lobbylist span{padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.lobbylist span.me{border-color:var(--gold);color:var(--gold)}
+.netbadge{font-size:12px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08);white-space:nowrap;display:none}
+.netbadge.on{display:inline-block}
+.netbadge.bad{background:rgba(232,116,59,.3)}
+
+/* mini leaderboard (player) */
+.lbmini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.lbmini h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:8px;display:flex;justify-content:space-between}
+.lbrow{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;font-size:14px}
+.lbrow .r{width:22px;opacity:.6;font-weight:700}
+.lbrow .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .s{font-weight:800;font-variant-numeric:tabular-nums}
+.lbrow.me{background:rgba(244,185,66,.15);color:var(--gold)}
+.lbrow.ban{opacity:.45;text-decoration:line-through}
+.resultlb{width:min(560px,100%);text-align:left}
+
+/* ===== host dashboard ===== */
+.hdash{display:grid;grid-template-columns:1fr 330px;gap:20px;flex:1;min-height:0}
+.hmain{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.codebox{text-align:center;padding:6px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(244,185,66,.25),rgba(163,32,58,.25));border:1px solid rgba(244,185,66,.5)}
+.codebox span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.codebox b{display:block;font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:44px;letter-spacing:.18em;color:var(--gold);line-height:1.1}
+.hinfo{flex:1;min-width:200px}
+.hinfo .big{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:24px}
+.hinfo .hsub{opacity:.75;font-size:14px;margin-top:2px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-content:start}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;opacity:.6;font-size:18px;border:2px dashed var(--line);border-radius:20px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:9px;position:relative;transition:border-color .3s,box-shadow .3s}
+.pcard.ok{border-color:var(--sage);box-shadow:0 0 18px rgba(134,168,97,.25)}
+.pcard.bad{border-color:rgba(229,72,77,.6)}
+.pcard.banned{border-color:var(--red);background:rgba(229,72,77,.12)}
+.pcard.offline{opacity:.55}
+.pc-top{display:flex;align-items:center;gap:8px}
+.pc-top .dot{width:10px;height:10px;border-radius:50%;background:var(--sage);flex:none}
+.pcard.offline .dot{background:#888}
+.pc-name{flex:1;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-rank{font-size:12px;opacity:.7}
+.pc-score{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:24px;color:var(--gold)}
+.pc-status{font-size:14px;font-weight:600}
+.pc-q{font-size:13px;opacity:.75;line-height:1.35;min-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.pc-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cran),var(--gold));transition:width .9s linear}
+.pc-meta{display:flex;justify-content:space-between;font-size:12px;opacity:.7}
+.pc-hist{display:flex;flex-wrap:wrap;gap:3px}
+.pc-hist i{width:9px;height:9px;border-radius:2px;background:rgba(255,255,255,.1)}
+.pc-hist i.ok{background:var(--sage)}.pc-hist i.bad{background:var(--red)}.pc-hist i.cheat{background:#7a2c8f}
+.trolls{display:flex;flex-wrap:wrap;gap:5px}
+.trolls button,.pc-act button{height:32px;min-width:34px;padding:0 8px;border-radius:9px;background:rgba(255,255,255,.08);font-size:15px;font-weight:700;transition:.15s}
+.trolls button:hover,.pc-act button:hover{background:rgba(244,185,66,.25);transform:translateY(-1px)}
+.pc-act{display:flex;gap:5px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:9px}
+.pc-act .kick{margin-left:auto;background:rgba(229,72,77,.2)}
+.pc-act .kick.sure{background:var(--red)}
+.pc-act .unban{background:rgba(134,168,97,.3)}
+.hside{display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:20px;padding:16px;overflow:auto}
+.hside h3{font-size:18px}
+.hside ol{list-style:none;display:flex;flex-direction:column;gap:2px}
+.hside select,.hside input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;color:var(--cream);font:600 15px 'DM Sans',sans-serif;padding:10px;outline:none}
+.hside select option{background:#2a1013}
+.flash{animation:flash .6s}
+@keyframes flash{30%{box-shadow:0 0 0 3px var(--gold)}}
+
+/* ===== toasts + trolls ===== */
+#toasts{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(560px,92vw)}
+.toast{background:#2a1013;border:1px solid var(--gold);border-radius:14px;padding:12px 18px;font-weight:700;font-size:17px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:toastin .35s both;text-align:center}
+.toast small{display:block;font-size:12px;opacity:.7;font-weight:500}
+@keyframes toastin{from{opacity:0;transform:translateY(-14px) scale(.95)}to{opacity:1;transform:none}}
+#app.tr-shake{animation:trshake .3s 6}
+@keyframes trshake{25%{transform:translate(-12px,4px) rotate(-1deg)}50%{transform:translate(10px,-6px) rotate(1deg)}75%{transform:translate(-6px,6px)}}
+#app.tr-flip{transform:rotate(180deg);transition:transform .6s}
+#app.tr-spin{animation:trspin 2s cubic-bezier(.4,0,.2,1)}
+@keyframes trspin{to{transform:rotate(360deg)}}
+#app.tr-blur{filter:blur(7px);transition:filter .4s}
+#app.tr-invert{filter:invert(1) hue-rotate(180deg);transition:filter .4s}
+.rainbox{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.rainbox span{position:absolute;top:-60px;animation:rain linear forwards}
+@keyframes rain{to{transform:translateY(115vh) rotate(540deg)}}
+.opts.frozen{pointer-events:none;filter:saturate(.2) brightness(1.2) hue-rotate(160deg);position:relative}
+.opts.frozen::before{content:'🧊 FROZEN 🧊';position:absolute;inset:0;display:grid;place-items:center;z-index:3;font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(34px,6vw,64px);color:#bfe8ff;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+#prank{position:fixed;inset:0;z-index:99;background:rgba(20,5,8,.97);display:none;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:14px;padding:20px}
+#prank.show{display:flex}
+#prank .big{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(50px,10vw,110px);color:var(--red)}
+
+@media (max-width:900px){
+  .hdash{grid-template-columns:1fr}
+  .minirules{grid-template-columns:1fr}
+  .lbmini{display:none}
+}
+
+
+.podium{display:flex;align-items:flex-end;gap:16px;margin-top:10px}
+.pod{width:180px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pod .nm{font-weight:700;font-size:19px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:28px;color:var(--gold)}
+.pod .block{width:100%;border-radius:16px 16px 0 0;display:grid;place-items:start center;padding-top:12px;font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:42px;color:#2b1410;animation:grow .9s cubic-bezier(.2,.9,.3,1.1) both;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.pod.p1 .block{height:210px;background:linear-gradient(180deg,#ffd774,var(--gold));animation-delay:.9s}
+.pod.p2 .block{height:150px;background:linear-gradient(180deg,#f0e6d6,#cbbfae);animation-delay:.5s}
+.pod.p3 .block{height:110px;background:linear-gradient(180deg,#f2a774,#c66a2f);animation-delay:.2s}
+#readyBtn{white-space:normal;max-width:92vw;text-align:center}
+@media (max-width:600px){.pod{width:30vw}.pod .block{font-size:30px}.pod.p1 .block{height:150px}.pod.p2 .block{height:110px}.pod.p3 .block{height:80px}}
+</style>
+</head>
+<body>
+<div id="leaves"></div>
+<canvas id="confetti"></canvas>
+<div id="toasts"></div>
+
+<div id="app" class="nopanel">
+  <header id="topbar">
+    <div class="brand">🦃 Thanksgiving <span>Trivia</span></div>
+    <div class="roundtag" id="roundtag">Get ready</div>
+    <div class="progress"><i id="pbar"></i></div>
+    <div class="plabel" id="plabel">0 / 50</div>
+    <span class="netbadge" id="netbadge"></span>
+    <button class="iconbtn" id="muteBtn" title="Sound on/off (M)">🔊</button>
+  </header>
+  <main id="stage"></main>
+  <aside id="panel"></aside>
+</div>
+
+<button class="hostlink" id="hostlink">🔑 Host login</button>
+
+<div class="modal" id="hostModal"><div class="box">
+  <h3 style="font-size:24px">🔑 Host login</h3>
+  <p style="opacity:.8;font-size:15px">Enter your host ID to unlock host controls.</p>
+  <input id="hostId" type="password" autocomplete="off" placeholder="Host ID" maxlength="20">
+  <div id="hostErr" style="color:#ff9b9b;min-height:20px;text-align:center"></div>
+  <div style="display:flex;gap:10px"><button class="btn ghost" id="hostCancel" style="flex:1">Cancel</button><button class="btn primary" id="hostGo" style="flex:1">Unlock</button></div>
+</div></div>
+
+<div id="guard"><div class="box">
+  <div class="icon">🚫</div>
+  <h2 id="gTitle">Banned!</h2>
+  <p id="gText"></p>
+  <button class="btn primary" id="gBtn" style="font-size:19px;padding:16px 32px">See results</button>
+</div></div>
+
+<div id="prank"></div>
+
+<script>
+/* ================= QUESTION BANK (answer index 0 is always correct; options are shuffled) ================= */
+const REGULAR = [
+ {c:"History", q:"In what year did the Pilgrims and the Wampanoag share the harvest feast known as the “First Thanksgiving”?", a:["1621","1492","1776","1620"], f:"The Mayflower arrived in 1620; the feast followed the colony's first harvest in autumn 1621."},
+ {c:"History", q:"Which Native American nation shared the 1621 harvest feast with the Pilgrims?", a:["Wampanoag","Cherokee","Iroquois","Sioux"], f:"The Wampanoag had lived in what is now Massachusetts and Rhode Island for thousands of years."},
+ {c:"History", q:"Who was the Wampanoag leader (sachem) at the 1621 feast?", a:["Massasoit","Pocahontas","Sitting Bull","Tecumseh"], f:"Massasoit made an alliance with the Plymouth colonists in the spring of 1621."},
+ {c:"History", q:"What was the name of the ship that carried the Pilgrims to America?", a:["Mayflower","Santa Maria","Endeavour","Discovery"], f:"The voyage across the Atlantic took about 66 days."},
+ {c:"History", q:"What colony did the Pilgrims establish?", a:["Plymouth","Jamestown","Roanoke","Salem"], f:"Plymouth Colony was in present-day Massachusetts."},
+ {c:"History", q:"Which Patuxet man, who spoke English, helped the Pilgrims learn to plant corn?", a:["Squanto (Tisquantum)","Hiawatha","Sacagawea","Geronimo"], f:"Squanto had learned English after being kidnapped and taken to Europe years earlier."},
+ {c:"History", q:"What agreement did the Pilgrims sign aboard their ship before going ashore?", a:["The Mayflower Compact","The Plymouth Charter","The Declaration of Independence","The Magna Carta"], f:"It was signed in November 1620 by 41 male passengers."},
+ {c:"History", q:"Before sailing to America, the Pilgrims lived for more than a decade in which country?", a:["The Netherlands","France","Spain","Ireland"], f:"Most of them lived in the Dutch city of Leiden."},
+ {c:"History", q:"Which Plymouth governor wrote the famous history “Of Plymouth Plantation”?", a:["William Bradford","John Smith","Myles Standish","John Winthrop"], f:"Bradford served as governor for about 30 years."},
+ {c:"History", q:"About how long did the 1621 harvest celebration last?", a:["Three days","One afternoon","One week","A whole month"], f:"Colonist Edward Winslow described the feast as lasting three days."},
+ {c:"Traditions", q:"Which president proclaimed a national day of Thanksgiving in 1863?", a:["Abraham Lincoln","George Washington","Thomas Jefferson","Ulysses S. Grant"], f:"Lincoln made the proclamation in the middle of the Civil War."},
+ {c:"Traditions", q:"Which magazine editor campaigned for years to make Thanksgiving a national holiday?", a:["Sarah Josepha Hale","Louisa May Alcott","Harriet Beecher Stowe","Betsy Ross"], f:"She wrote letters to several presidents before Lincoln finally agreed."},
+ {c:"Pop Culture", q:"Sarah Josepha Hale is also known for writing which nursery rhyme?", a:["Mary Had a Little Lamb","Twinkle, Twinkle, Little Star","Humpty Dumpty","Jack and Jill"], f:"The poem was published in 1830."},
+ {c:"Traditions", q:"In the United States, Thanksgiving falls on which Thursday of November?", a:["The fourth","The first","The second","The third"], f:"That means it can land anywhere from November 22 to 28."},
+ {c:"History", q:"Which president moved Thanksgiving a week earlier in 1939, a change people nicknamed “Franksgiving”?", a:["Franklin D. Roosevelt","Herbert Hoover","Harry Truman","Woodrow Wilson"], f:"He wanted a longer holiday shopping season during the Great Depression."},
+ {c:"Traditions", q:"When do Canadians celebrate Thanksgiving?", a:["The second Monday in October","The fourth Thursday in November","The first Monday in September","The last Friday in October"], f:"Canada's earlier date is tied to its earlier harvest season."},
+ {c:"Traditions", q:"In which city does the Macy's Thanksgiving Day Parade take place?", a:["New York City","Chicago","Philadelphia","Boston"], f:"More than 3 million people watch it in person each year."},
+ {c:"Traditions", q:"In what year was the first Macy's Thanksgiving Day Parade held?", a:["1924","1950","1901","1939"], f:"The first parade featured live animals borrowed from the Central Park Zoo."},
+ {c:"Sports", q:"Which NFL team has hosted a Thanksgiving Day game almost every year since 1934?", a:["Detroit Lions","Green Bay Packers","Chicago Bears","New York Giants"], f:"The only break was from 1939 to 1944."},
+ {c:"Sports", q:"Which other NFL team has hosted a Thanksgiving game nearly every year since 1966?", a:["Dallas Cowboys","Kansas City Chiefs","Miami Dolphins","Pittsburgh Steelers"], f:"The Cowboys have missed hosting only twice since then."},
+ {c:"Turkey Talk", q:"What is an adult male turkey called?", a:["A tom","A drake","A buck","A rooster"], f:"Toms are also called gobblers because of the sound they make."},
+ {c:"Turkey Talk", q:"What is a baby turkey called?", a:["A poult","A kit","A cygnet","A joey"], f:"Female turkeys are called hens."},
+ {c:"Turkey Talk", q:"What is the name of the fleshy flap that hangs over a turkey's beak?", a:["The snood","The comb","The crest","The beak flap"], f:"The red flap under the chin is a different part, called the wattle."},
+ {c:"Turkey Talk", q:"Which U.S. state raises the most turkeys?", a:["Minnesota","Texas","Florida","Maine"], f:"Minnesota raises roughly 40 million turkeys a year."},
+ {c:"Turkey Talk", q:"Ben Franklin once wrote that the turkey was a more “respectable” bird than which national symbol?", a:["The bald eagle","The robin","The owl","The crow"], f:"He wrote it in a 1784 letter to his daughter."},
+ {c:"Turkey Talk", q:"Can wild turkeys fly?", a:["Yes, in short bursts","No, never","Only as babies","Only gliding downhill"], f:"Wild turkeys can reach about 55 mph in flight. Farm-raised turkeys are too heavy to fly."},
+ {c:"Turkey Talk", q:"What is the scientific name for a turkey's wishbone?", a:["Furcula","Patella","Scapula","Sternum"], f:"“Furcula” is Latin for “little fork.”"},
+ {c:"Food", q:"What is the most popular pie served at American Thanksgiving dinners?", a:["Pumpkin","Apple","Cherry","Key lime"], f:"Pecan and apple usually come in second and third."},
+ {c:"Food", q:"Cranberries grow on low vines in wetland areas called what?", a:["Bogs","Paddies","Groves","Orchards"], f:"Farmers flood the bogs at harvest time and the berries float to the top."},
+ {c:"Food", q:"Which U.S. state grows the most cranberries?", a:["Wisconsin","Massachusetts","Oregon","Maine"], f:"Wisconsin grows more than half of the country's cranberries."},
+ {c:"Food", q:"What crunchy topping goes on classic green bean casserole?", a:["Crispy fried onions","Croutons","Crushed crackers","Potato chips"], f:"The original recipe had just six ingredients."},
+ {c:"Food", q:"Which company's test kitchen invented green bean casserole in 1955?", a:["Campbell's","Heinz","Kraft","Del Monte"], f:"It was created by Dorcas Reilly as a way to use cream of mushroom soup."},
+ {c:"Food", q:"Sweet potato casserole is famously topped with what?", a:["Marshmallows","Shredded cheese","Bacon bits","Sprinkles"], f:"Marshmallow-topped sweet potatoes date back to the early 1900s."},
+ {c:"Food", q:"Botanically speaking, what is a pumpkin?", a:["A fruit","A vegetable","A root","A nut"], f:"Pumpkins are fruits because they grow from a flower and contain seeds."},
+ {c:"Food", q:"According to the USDA, to what internal temperature should a turkey be cooked?", a:["165°F","145°F","120°F","200°F"], f:"Check the thickest part of the thigh and the breast."},
+ {c:"Food", q:"Tryptophan, often blamed for post-dinner sleepiness, is a type of what?", a:["Amino acid","Vitamin","Sugar","Enzyme"], f:"Turkey has about as much tryptophan as chicken. The big meal is the real reason for the nap."},
+ {c:"Traditions", q:"What is the name of the horn-shaped basket overflowing with harvest foods?", a:["Cornucopia","Piñata","Wreath","Hamper"], f:"It is also called the “horn of plenty.”"},
+ {c:"Traditions", q:"Which president is credited with giving the first official presidential turkey pardon, in 1989?", a:["George H. W. Bush","Ronald Reagan","Bill Clinton","Jimmy Carter"], f:"Pardoned turkeys now retire to farms or universities."},
+ {c:"Traditions", q:"What is the day after Thanksgiving called, the start of the holiday shopping rush?", a:["Black Friday","Cyber Monday","Small Business Saturday","Giving Tuesday"], f:"The name became popular in the 1960s with police officers in Philadelphia."},
+ {c:"Traditions", q:"Which company runs the famous Turkey Talk-Line for cooks who need help?", a:["Butterball","Jennie-O","Oscar Mayer","Tyson"], f:"It has been answering turkey emergencies since 1981."},
+ {c:"Pop Culture", q:"The song “Over the River and Through the Wood” was originally written about which holiday?", a:["Thanksgiving","Christmas","New Year's Day","Halloween"], f:"Lydia Maria Child published it as a Thanksgiving poem in 1844."},
+ {c:"Pop Culture", q:"In “A Charlie Brown Thanksgiving,” which snack does the gang serve instead of a traditional feast?", a:["Popcorn","Pizza","Nachos","Chicken nuggets"], f:"The menu also included buttered toast, pretzel sticks and jelly beans."},
+ {c:"Pop Culture", q:"Which character has appeared as a Macy's parade balloon more times than any other?", a:["Snoopy","Mickey Mouse","Spider-Man","SpongeBob"], f:"Snoopy has appeared in several versions over the decades."},
+ {c:"History", q:"Besides the U.S. and Canada, which country celebrates Thanksgiving as a national holiday?", a:["Liberia","Australia","Brazil","Ireland"], f:"Liberia celebrates it on the first Thursday of November."},
+ {c:"Turkey Talk", q:"About how many turkeys do Americans eat on Thanksgiving each year?", a:["About 46 million","About 4 million","About 460 million","About 1 billion"], f:"That is close to one turkey for every seven Americans."}
+];
+
+const DOUBLE = [
+ {c:"Double Trouble", q:"According to colonist Edward Winslow, about how many Wampanoag men came to the 1621 harvest feast?", a:["About 90","About 20","About 300","About 500"], f:"That meant the Wampanoag outnumbered the roughly 50 colonists almost two to one."},
+ {c:"Double Trouble", q:"Which character was the FIRST balloon to fly in the Macy's parade, in 1927?", a:["Felix the Cat","Mickey Mouse","Popeye","Betty Boop"], f:"In the early years, organizers released the balloons into the sky after the parade."},
+ {c:"Double Trouble", q:"In what year did Congress pass a law making Thanksgiving the fourth Thursday of November?", a:["1941","1863","1789","1952"], f:"This ended the confusion over “Franksgiving.”"},
+ {c:"Double Trouble", q:"Which president issued the first national Thanksgiving proclamation under the U.S. Constitution, in 1789?", a:["George Washington","John Adams","Thomas Jefferson","James Madison"], f:"Washington named Thursday, November 26, 1789, as a day of thanksgiving."}
+];
+
+const FINAL = {c:"Final Gamble", q:"The Pilgrims set out with a second ship that kept leaking and had to turn back. What was it called?", a:["The Speedwell","The Godspeed","The Arbella","The Discovery"], f:"Some of the Speedwell's passengers squeezed onto the Mayflower, and the rest stayed behind."};
+
+
+REGULAR.push(
+ {c:"History", q:"About how many passengers sailed on the Mayflower?", a:["About 102","About 20","About 500","About 1,000"], f:"Roughly half of them were Pilgrims seeking religious freedom. The rest were hired workers and other settlers."},
+ {c:"History", q:"Which famous rock is said to mark the Pilgrims' landing spot?", a:["Plymouth Rock","Mayflower Rock","Pilgrim Stone","Cape Rock"], f:"No one wrote about the rock until more than 100 years after the landing."},
+ {c:"History", q:"Where did the Mayflower first drop anchor in the New World?", a:["Cape Cod","Long Island","Chesapeake Bay","Nantucket"], f:"They anchored near present-day Provincetown before sailing on to Plymouth."},
+ {c:"History", q:"The Pilgrims planned to settle near which river but were blown off course?", a:["The Hudson River","The Mississippi River","The Potomac River","The Delaware River"], f:"Bad weather and dangerous shoals pushed them north to Massachusetts."},
+ {c:"History", q:"Who was the military leader of Plymouth Colony?", a:["Myles Standish","John Alden","John Carver","Peregrine White"], f:"Standish was a professional soldier hired for the voyage."},
+ {c:"History", q:"About how many of the Mayflower's passengers died during the first winter?", a:["About half","About 10 percent","Nearly all of them","None of them"], f:"Disease, cold weather and poor food took a terrible toll."},
+ {c:"History", q:"Which early president refused to proclaim national Thanksgiving days?", a:["Thomas Jefferson","George Washington","John Adams","Abraham Lincoln"], f:"Jefferson believed it mixed government with religion."},
+ {c:"History", q:"Plymouth Colony later became part of which larger colony?", a:["Massachusetts Bay Colony","Virginia Colony","Rhode Island Colony","New York Colony"], f:"The merger happened in 1691."},
+ {c:"History", q:"Since 1970, some Native Americans have gathered in Plymouth on Thanksgiving to observe what?", a:["A National Day of Mourning","A Harvest Moon Festival","A Corn Dance Day","A Day of the Elders"], f:"The event honors Native ancestors and draws attention to injustices they faced."},
+ {c:"Traditions", q:"Which country celebrates “Labor Thanksgiving Day” on November 23?", a:["Japan","China","South Korea","India"], f:"It began as a harvest festival and is now a day to thank workers."},
+ {c:"Traditions", q:"What is the tradition with the turkey wishbone?", a:["Two people pull it, and whoever gets the bigger piece makes a wish","You hide it and the finder gets dessert first","You throw it over your shoulder for luck","You bury it to bring a good harvest"], f:"Let the bone dry for a few days first so it snaps cleanly."},
+ {c:"Traditions", q:"Which day is famous as one of the busiest travel days of the year in the U.S.?", a:["The day before Thanksgiving","Groundhog Day","The first day of spring","Valentine's Day"], f:"The Sunday after Thanksgiving is also extremely busy."},
+ {c:"Traditions", q:"Which TV event featuring pets airs right after the Macy's parade?", a:["The National Dog Show","The Puppy Bowl","The Kitten Classic","The Westminster Dog Show"], f:"It has aired on Thanksgiving Day since 2002."},
+ {c:"Traditions", q:"What is “Friendsgiving”?", a:["A Thanksgiving meal with friends","A shopping day for gifts","A day to call old friends","A Thanksgiving parade for kids"], f:"The word started showing up in the mid-2000s."},
+ {c:"Traditions", q:"Which company started Small Business Saturday in 2010?", a:["American Express","Visa","Amazon","Walmart"], f:"It falls between Black Friday and Cyber Monday."},
+ {c:"Traditions", q:"What is Giving Tuesday, the Tuesday after Thanksgiving, all about?", a:["Giving to charity","Giving thanks to teachers","Giving away leftovers","Exchanging early gifts"], f:"It started in 2012 and is now celebrated around the world."},
+ {c:"Traditions", q:"Who traditionally arrives at the very end of the Macy's Thanksgiving Day Parade?", a:["Santa Claus","The Easter Bunny","Uncle Sam","A giant turkey"], f:"His arrival marks the start of the holiday season."},
+ {c:"Turkey Talk", q:"About how many feathers does an adult turkey have?", a:["About 5,000","About 500","About 50,000","About 50"], f:"Wild turkeys' feathers can shine bronze, green and copper."},
+ {c:"Turkey Talk", q:"Which turkey breed is raised most often on farms?", a:["Broad Breasted White","Bourbon Red","Narragansett","Royal Palm"], f:"White feathers leave no dark spots on the skin."},
+ {c:"Turkey Talk", q:"About how fast can a wild turkey run?", a:["About 25 mph","About 5 mph","About 60 mph","About 100 mph"], f:"Their strong legs also help them jump up into trees to roost."},
+ {c:"Turkey Talk", q:"Where do wild turkeys sleep at night?", a:["In trees","In underground burrows","In caves","Floating on water"], f:"Roosting high up keeps them safe from predators."},
+ {c:"Turkey Talk", q:"Turkeys are native to which continent?", a:["North America","Europe","Africa","Asia"], f:"The Aztecs had domesticated turkeys long before Europeans arrived."},
+ {c:"Turkey Talk", q:"What is a group of turkeys sometimes called?", a:["A rafter","A pride","A pod","A parliament"], f:"“Flock” works too, but “rafter” is more fun."},
+ {c:"Turkey Talk", q:"Which turkeys make the famous “gobble” sound?", a:["Mostly males","Only females","Only babies","All turkeys equally"], f:"Hens cluck, purr and yelp instead."},
+ {c:"Turkey Talk", q:"What is a turkey's “beard”?", a:["A tuft of hair-like feathers on its chest","The skin under its chin","Its tail feathers","The fuzz on a baby turkey"], f:"Mostly toms have beards, but some hens grow them too."},
+ {c:"Food", q:"In much of the South, stuffing baked in a separate dish is usually called what?", a:["Dressing","Crumble","Pudding","Batter"], f:"Many people use the two words for the same thing."},
+ {c:"Food", q:"Which company sells the most canned cranberry sauce?", a:["Ocean Spray","Del Monte","Dole","Libby's"], f:"Ocean Spray is a cooperative owned by cranberry farmers."},
+ {c:"Food", q:"Which of these is NOT a typical pumpkin pie spice?", a:["Cumin","Cinnamon","Nutmeg","Cloves"], f:"Ginger usually completes the classic blend."},
+ {c:"Food", q:"A turducken is a chicken inside a duck inside a what?", a:["Turkey","Goose","Pig","Pheasant"], f:"It is usually deboned so it can be sliced like a loaf."},
+ {c:"Food", q:"What sauce is made from the turkey's pan drippings?", a:["Gravy","Hollandaise","Pesto","Salsa"], f:"A little flour or cornstarch helps thicken it."},
+ {c:"Food", q:"How long is a roasted turkey usually rested before carving?", a:["20 to 30 minutes","No time at all","About 3 hours","About 2 minutes"], f:"Resting keeps the juices in the meat instead of on the cutting board."},
+ {c:"Food", q:"Thawing a frozen turkey in the fridge takes about one day for every how many pounds?", a:["4 to 5 pounds","1 pound","20 pounds","50 pounds"], f:"A 20-pound bird needs about 4 to 5 days to thaw."},
+ {c:"Food", q:"In most U.S. grocery stores, “yams” are actually what?", a:["Sweet potatoes","Regular potatoes","Carrots","Squash"], f:"True yams are a different plant, mostly grown in Africa and Asia."},
+ {c:"Food", q:"Which state grows the most sweet potatoes?", a:["North Carolina","Georgia","Idaho","California"], f:"North Carolina grows more than half of the U.S. crop."},
+ {c:"Food", q:"Which state grows the most pumpkins?", a:["Illinois","Ohio","Vermont","Texas"], f:"Most of Illinois' pumpkins are grown for canning."},
+ {c:"Food", q:"Which brand sells most of the canned pumpkin in the U.S.?", a:["Libby's","Campbell's","Hunt's","Green Giant"], f:"Libby's has its own variety of pumpkin, which is grown in Illinois."},
+ {c:"Food", q:"Pecans come from trees native to which region?", a:["North America","South America","India","Australia"], f:"Pecan trees grow wild along rivers in the southern U.S. and Mexico."},
+ {c:"Pop Culture", q:"Which actor co-starred with Steve Martin in the Thanksgiving movie “Planes, Trains and Automobiles”?", a:["John Candy","Chevy Chase","Dan Aykroyd","Bill Murray"], f:"The movie came out in 1987."},
+ {c:"Pop Culture", q:"Who sings “Alice's Restaurant,” which many radio stations play every Thanksgiving?", a:["Arlo Guthrie","Bob Dylan","Pete Seeger","Woody Guthrie"], f:"The song is more than 18 minutes long."}
+);
+
+DOUBLE.push(
+ {c:"Double Trouble", q:"In what year did Canada fix Thanksgiving as the second Monday in October?", a:["1957","1867","1921","1990"], f:"Before that, the date changed from year to year."},
+ {c:"Double Trouble", q:"Who was the first English baby born to the Pilgrims in New England, aboard the Mayflower?", a:["Peregrine White","Oceanus Hopkins","Virginia Dare","John Alden Jr."], f:"His first name means “traveler” or “pilgrim.”"},
+ {c:"Double Trouble", q:"How many men signed the Mayflower Compact?", a:["41","12","102","77"], f:"Only adult men were allowed to sign it."},
+ {c:"Double Trouble", q:"In England, the Pilgrims belonged to a religious group known as what?", a:["Separatists","Quakers","Shakers","Methodists"], f:"They wanted to break away from the Church of England completely."},
+ {c:"Double Trouble", q:"Which member of Lincoln's cabinet is believed to have written the 1863 Thanksgiving Proclamation?", a:["William Seward","Edwin Stanton","Salmon Chase","Gideon Welles"], f:"Seward was Lincoln's Secretary of State."}
+);
+
+const FINALS = [
+ FINAL,
+ {c:"Final Gamble", q:"About how many days did the Mayflower's voyage across the Atlantic take?", a:["About 66 days","About 12 days","About 120 days","About 200 days"], f:"The ship left England in September 1620 and reached Cape Cod in November."},
+ {c:"Final Gamble", q:"In what year was Plymouth Rock first identified as the Pilgrims' landing spot?", a:["1741","1621","1820","1900"], f:"A 94-year-old church elder named Thomas Faunce pointed it out."}
+];
+
+
+
+
+/* ================= SETTINGS ================= */
+const TIME = 30;          // seconds per question; starts as soon as the question appears
+const MIN_SHARE = 0.5;    // a correct answer at the buzzer still earns 50% of the base
+const BASE = 1000, DOUBLE_BASE = 2000;
+const N_REG = 45, N_DBL = 4;
+/* SPEED SCORING FORMULA (the same for every question):
+     points = base × (0.5 + 0.5 × secondsLeft / 30), rounded to the nearest 5
+   Answer instantly = 1,000 · 15s left = 750 · at the buzzer = 500   (Double Trouble = twice that) */
+function speedPts(base,left){ left=Math.max(0,Math.min(TIME,left)); return Math.round(base*(MIN_SHARE+(1-MIN_SHARE)*left/TIME)/5)*5; }
+/* Host ID is stored only as a SHA-256 hash, never as plain text */
+const HOST_HASH = '98ef7fab42416a5352a1ceeb1b371112a2c0dbc0a2fad8dc4ec363250d282e32';
+const PEER_PREFIX = 'tgtrivia-2026-';
+const PEER_OPTS = window.__PEER_OPTS__ || {};
+/* ---- Connection layer ----
+   Served from the game server (http/https): everything goes through that server (RelayPeer).
+   Opened as a local file: falls back to PeerJS's free public service. */
+const RELAY = /^https?:$/.test(location.protocol) && !window.__PEER_OPTS__;
+let hostKey = null;   // the host ID typed at login; the game server checks it again
+class Emitter{constructor(){this._h={};}on(e,f){(this._h[e]=this._h[e]||[]).push(f);return this;}emit(e,...a){(this._h[e]||[]).forEach(f=>{try{f(...a);}catch(err){console.error(err);}});}}
+class RelayConn extends Emitter{
+  constructor(peer,connId,peerId){super();this.peer=peer;this.connId=connId;this.peer_id=peerId;this.open=false;this._closed=false;}
+  send(d){ if(this.open) this.peer._send({op:'data',connId:this.connId,data:d}); }
+  close(){ if(this._closed)return; this.peer._send({op:'close',connId:this.connId}); this._remoteClose(); }
+  _remoteClose(){ if(this._closed)return; this._closed=true; this.open=false; delete this.peer.conns[this.connId]; this.emit('close'); }
+}
+class RelayPeer extends Emitter{
+  constructor(id,key){ super(); this.id=id||null; this.key=key||null; this.conns={}; this.destroyed=false; this._ws(); }
+  _ws(){
+    const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'); this.ws=ws;
+    ws.onopen=()=>this._send({op:'register',id:this.id,hostKey:this.key});
+    ws.onmessage=e=>{ let m; try{m=JSON.parse(e.data);}catch(_){return;} this._msg(m); };
+    ws.onclose=()=>{ if(this.destroyed)return; Object.values(this.conns).forEach(c=>c._remoteClose()); this.emit('disconnected'); };
+  }
+  _send(o){ try{ if(this.ws&&this.ws.readyState===1) this.ws.send(JSON.stringify(o)); }catch(e){} }
+  _msg(m){
+    switch(m.op){
+      case 'open': this.id=m.id; this.emit('open',m.id); break;
+      case 'error': if(m.connId) delete this.conns[m.connId]; this.emit('error',{type:m.type}); break;
+      case 'incoming': { const c=new RelayConn(this,m.connId,m.from); this.conns[m.connId]=c; this.emit('connection',c); setTimeout(()=>{ if(!c._closed){c.open=true;c.emit('open');} },0); break; }
+      case 'conn-open': { const c=this.conns[m.connId]; if(c){c.open=true;c.emit('open');} break; }
+      case 'data': { const c=this.conns[m.connId]; if(c) c.emit('data',m.data); break; }
+      case 'close': { const c=this.conns[m.connId]; if(c) c._remoteClose(); break; }
+    }
+  }
+  connect(to){ const connId=Math.random().toString(36).slice(2)+Date.now().toString(36); const c=new RelayConn(this,connId,to); this.conns[connId]=c; this._send({op:'connect',to,connId}); return c; }
+  reconnect(){ if(!this.destroyed) this._ws(); }
+  destroy(){ this.destroyed=true; Object.values(this.conns).forEach(c=>{c._closed=true;c.open=false;}); try{this.ws.close();}catch(e){} }
+}
+const netReady=()=>RELAY||typeof Peer!=='undefined';
+const makePeer=(id,asHost)=>RELAY?new RelayPeer(id,asHost?hostKey:null):new Peer(id,PEER_OPTS);
+const TROLLS = [['shake','🫨','Shake their screen'],['flip','🙃','Flip upside down (6s)'],['spin','🌀','Spin the screen'],['blur','🌫️','Blur (4s)'],['invert','🌈','Crazy colors (5s)'],['rain','🦃','Turkey rain'],['gobble','📢','Gobble sound'],['freeze','🧊','Freeze answers (4s)'],['steal','⏱️','Steal 5 seconds'],['fakeban','😱','Fake ban scare']];
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const shuffle=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const sess={get(k){try{return sessionStorage.getItem(k);}catch(e){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}};
+const rid=n=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=A[Math.floor(Math.random()*A.length)];return s;};
+let CID=sess.get('tgCid'); if(!CID){CID=rid(10);sess.set('tgCid',CID);}
+
+function sha256(ascii){function rr(v,a){return(v>>>a)|(v<<(32-a));}var mp=Math.pow,maxWord=mp(2,32),result='',words=[],bitLen=ascii.length*8,hash=[],k=[],pc=0,comp={},i,j;
+ for(var c=2;pc<64;c++){if(!comp[c]){for(i=0;i<313;i+=c)comp[i]=c;hash[pc]=(mp(c,.5)*maxWord)|0;k[pc++]=(mp(c,1/3)*maxWord)|0;}}
+ ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+ for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return'';words[i>>2]|=j<<((3-i)%4)*8;}
+ words[words.length]=((bitLen/maxWord)|0);words[words.length]=bitLen;
+ for(j=0;j<words.length;){var w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+  for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+   var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+   var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+   hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;}
+  for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;}
+ for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16);}
+ return result;}
+const checkHostId=v=>sha256('tgtrivia:'+String(v).trim().toUpperCase())===HOST_HASH;
+
+/* ================= SOUND ================= */
+let actx, soundOn=true;
+function tone(f,d,type='sine',v=.15,w=0){ if(!soundOn)return; try{ actx=actx||new(window.AudioContext||window.webkitAudioContext)(); const t=actx.currentTime+w,o=actx.createOscillator(),g=actx.createGain(); o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.02);}catch(e){} }
+const sfx={tick:()=>tone(900,.07,'square',.05),tock:()=>tone(600,.05,'square',.03),
+  buzz:()=>{tone(140,.7,'sawtooth',.14);tone(105,.7,'sawtooth',.1)},
+  right:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.28,'triangle',.13,i*.08)),
+  wrong:()=>{tone(220,.25,'sawtooth',.1);tone(180,.4,'sawtooth',.1,.15)},
+  whoosh:()=>[300,450,700].forEach((f,i)=>tone(f,.18,'sine',.06,i*.05)),
+  ding:()=>tone(1046,.25,'sine',.12),
+  fanfare:()=>[392,523,659,784,659,784,1046].forEach((f,i)=>tone(f,i===6?.9:.22,'triangle',.14,i*.16)),
+  drum:()=>{for(let i=0;i<14;i++)tone(90+Math.random()*30,.08,'triangle',.12,i*.07)},
+  alarm:()=>[880,660,880,660].forEach((f,i)=>tone(f,.15,'square',.08,i*.16)),
+  gobble:()=>{for(let i=0;i<9;i++)tone(i%2?420:300,.07,'sawtooth',.13,i*.065)}};
+$('#muteBtn').onclick=()=>{soundOn=!soundOn;$('#muteBtn').textContent=soundOn?'🔊':'🔇';};
+
+/* ================= LEAVES + CONFETTI ================= */
+(()=>{const box=$('#leaves'),em=['🍁','🍂','🍁','🍂','🌾'];for(let i=0;i<16;i++){const s=document.createElement('span');s.className='leaf';s.textContent=em[i%5];s.style.left=Math.random()*100+'vw';s.style.fontSize=(18+Math.random()*26)+'px';s.style.animationDuration=(14+Math.random()*16)+'s';s.style.animationDelay=(-Math.random()*30)+'s';box.appendChild(s);}})();
+const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[],craf=0;
+function sizeCv(){cv.width=innerWidth;cv.height=innerHeight}sizeCv();addEventListener('resize',sizeCv);
+function confetti(n=150){const c=['#f4b942','#e8743b','#a3203a','#86a861','#fff4e0','#d98aa0'];for(let i=0;i<n;i++)parts.push({x:innerWidth*Math.random(),y:-20-Math.random()*innerHeight*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:5+Math.random()*7,rot:Math.random()*6,vr:(Math.random()-.5)*.3,c:c[i%6],life:0});if(!craf)cl();}
+function cl(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.rot+=p.vr;p.life++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});parts=parts.filter(p=>p.y<cv.height+30&&p.life<600);craf=parts.length?requestAnimationFrame(cl):(cx.clearRect(0,0,cv.width,cv.height),0);}
+function toast(text,sub){const t=document.createElement('div');t.className='toast';t.innerHTML=esc(text)+(sub?`<small>${esc(sub)}</small>`:'');$('#toasts').appendChild(t);setTimeout(()=>{t.style.transition='.4s';t.style.opacity='0';setTimeout(()=>t.remove(),400);},3600);}
+
+/* ================= STATE ================= */
+let role=null;       // null (join screen) | 'player' | 'host'
+let P=null, slides=[], cur=0, playing=false, lastLB=[], gameEnded=false;
+function newPlayer(name){return{name,score:0,correct:0,answered:0,streak:0,best:0,strikes:0,wager:0,times:[],hist:[],round:{regular:0,double:0,final:0},dq:false,why:'',st:'lobby',ready:false,cq:null};}
+function setTop(label,num,cls){const t=$('#roundtag');t.textContent=label;t.className='roundtag '+(cls||'');$('#pbar').style.width=(num/50*100)+'%';$('#plabel').textContent=num+' / 50';}
+
+/* ================= JOIN SCREEN ================= */
+function renderJoin(err){
+  role=null; playing=false; $('#app').classList.add('nopanel'); $('#hostlink').style.display=''; setTop('Get ready',0,''); setNetBadge();
+  const ban=store.get('tgTriviaBan',null); if(ban){ renderBanned(ban); return; }
+  stage.innerHTML=`
+  <div class="setup stagger">
+    <div class="hero"><div class="emoji">🦃</div><h1>Thanksgiving Trivia Showdown</h1>
+      <p>Enter your name and the join code from your host.</p></div>
+    <div class="joincard">
+      <label for="pname">Your name</label><input id="pname" maxlength="20" placeholder="e.g. Grandma Jo" autocomplete="off">
+      <label for="pcode">Join code</label><input id="pcode" class="code" maxlength="5" placeholder="•••••" autocomplete="off" autocapitalize="characters">
+      <button class="bigstart" id="joinBtn" style="font-size:22px;padding:18px">▶ JOIN GAME</button>
+      <div class="err" id="joinErr">${esc(err||'')}</div>
+    </div>
+    <div class="minirules">
+      <div><b>⚡ Speed scoring</b>45 questions worth up to 1,000 points each. The faster you answer, the more you get.</div>
+      <div><b>🔥 Double Trouble</b>4 harder questions worth up to 2,000 points, then the Final Gamble bet.</div>
+      <div><b>🔒 Fair play</b>Leave the game even once (switch tabs or apps, or exit fullscreen) and you're banned.</div>
+    </div>
+  </div>`;
+  $('#pname').value=store.get('tgTriviaName','');
+  const code=$('#pcode'); code.oninput=()=>{code.value=code.value.toUpperCase().replace(/[^A-Z0-9]/g,'');};
+  [$('#pname'),code].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')playerJoin();});
+  $('#joinBtn').onclick=playerJoin;
+}
+function joinErr(m){const e=$('#joinErr'); if(e)e.textContent=m; const b=$('#joinBtn'); if(b){b.disabled=false;b.textContent='▶ JOIN GAME';}}
+
+/* ================= HOST LOGIN ================= */
+$('#hostlink').onclick=()=>{ $('#hostModal').classList.add('show'); $('#hostErr').textContent=''; $('#hostId').value=''; setTimeout(()=>$('#hostId').focus(),50); };
+$('#hostCancel').onclick=()=>$('#hostModal').classList.remove('show');
+function tryHost(){
+  if(checkHostId($('#hostId').value)){ hostKey=$('#hostId').value.trim().toUpperCase(); $('#hostModal').classList.remove('show'); sfx.ding(); renderHostHome(); }
+  else { $('#hostErr').textContent='That host ID is not correct.'; sfx.wrong(); }
+}
+$('#hostGo').onclick=tryHost; $('#hostId').onkeydown=e=>{if(e.key==='Enter')tryHost();};
+
+/* ================= BANNED SCREEN ================= */
+function renderBanned(ban){
+  stage.innerHTML=`
+  <div class="results enter" style="justify-content:center">
+    <div class="trophy">🚫</div><div class="dq">BANNED</div>
+    <p style="font-size:19px;opacity:.85;max-width:560px">${esc(ban.name)} was banned on this device for leaving the game (${esc(ban.why)}) at ${esc(ban.at)}. Only the host can lift the ban.</p>
+    <div class="panelbox" style="width:min(420px,100%)">
+      <h3>Host unlock</h3>
+      <div class="namerow"><input id="unpin" type="password" placeholder="Host ID" autocomplete="off" style="width:100%"></div>
+      <button class="btn gold" id="unban" style="margin-top:12px;width:100%">Lift ban</button>
+      <p id="pinmsg" style="margin-top:8px;color:#ff8b8b"></p>
+    </div>
+  </div>`;
+  const go=()=>{ if(checkHostId($('#unpin').value)){ store.del('tgTriviaBan'); sfx.ding(); renderJoin(); } else { $('#pinmsg').textContent='Wrong host ID.'; sfx.wrong(); } };
+  $('#unban').onclick=go; $('#unpin').onkeydown=e=>{ if(e.key==='Enter') go(); };
+}
+
+/* =====================================================================
+   PLAYER NETWORKING
+   ===================================================================== */
+const net={peer:null,conn:null,code:null,name:null,connected:false,kicked:false,retry:0};
+function setNetBadge(){
+  const b=$('#netbadge');
+  if(role==='player'){ b.className='netbadge on'+(net.connected?'':' bad'); b.textContent=net.connected?'🟢 Live · '+net.code:'🟠 Reconnecting…'; }
+  else if(role==='host'){ b.className='netbadge on'+(H.online?'':' bad'); b.textContent=H.online?'🟢 Hosting · '+H.code:'🟠 Connecting…'; }
+  else b.className='netbadge';
+}
+function playerJoin(){
+  const name=($('#pname').value||'').trim(), code=($('#pcode').value||'').trim().toUpperCase();
+  if(!name) return joinErr('Please enter your name.');
+  if(code.length<5) return joinErr('Please enter the 5-character join code.');
+  if(!netReady()) return joinErr('Could not load the online game. Check your internet connection and reload.');
+  store.set('tgTriviaName',name);
+  net.name=name; net.code=code; net.kicked=false;
+  const b=$('#joinBtn'); b.disabled=true; b.textContent='Connecting…';
+  connectToHost(true);
+}
+function connectToHost(first){
+  try{ if(net.peer&&!net.peer.destroyed) net.peer.destroy(); }catch(e){}
+  let opened=false;
+  const peer=makePeer(undefined,false); net.peer=peer;
+  peer.on('open',()=>{
+    const conn=peer.connect(PEER_PREFIX+net.code,{reliable:true}); net.conn=conn;
+    conn.on('open',()=>{ opened=true; net.connected=true; net.retry=0; setNetBadge(); conn.send({t:'hello',cid:CID,name:net.name}); if(P) sendState(); });
+    conn.on('data',onHostMsg);
+    conn.on('close',()=>{ if(net.conn!==conn)return; net.connected=false; setNetBadge(); scheduleReconnect(); });
+  });
+  peer.on('error',e=>{
+    if(first&&!opened){ joinErr(e.type==='peer-unavailable'?'No game found with that code. Check it and try again.':'Could not connect ('+e.type+'). Check your internet and try again.'); try{peer.destroy();}catch(_){} return; }
+    net.connected=false; setNetBadge(); scheduleReconnect();
+  });
+  if(first) setTimeout(()=>{ if(!opened&&role!=='player'){ joinErr('Couldn\'t find a game with that code. Check the code (and that the host has created the game), then try again.'); try{peer.destroy();}catch(_){} } },9000);
+}
+let reconTimer=0;
+function scheduleReconnect(){
+  if(role!=='player'||net.kicked||reconTimer) return;
+  reconTimer=setTimeout(()=>{ reconTimer=0; if(!net.connected&&role==='player'&&!net.kicked){ net.retry++; connectToHost(false); } }, Math.min(2000+net.retry*1000,8000));
+}
+function send(o){ try{ if(net.conn&&net.conn.open) net.conn.send(o); }catch(e){} }
+function snapshot(){
+  const s=slides[cur];
+  return {name:P.name,score:P.score,correct:P.correct,answered:P.answered,streak:P.streak,best:P.best,hist:P.hist,dq:P.dq,why:P.why,
+    st:P.st,ready:P.ready,num:(s&&s.type==='q')?s.num:(s&&s.type==='splash'?{regular:0,double:45,final:49}[s.kind]:(P.st==='done'?50:0)),
+    rem:T.run?Math.ceil(T.rem):null,cq:P.cq,wager:P.wager};
+}
+let stateTimer=0;
+function sendState(){ if(role!=='player'||!P)return; clearTimeout(stateTimer); stateTimer=setTimeout(()=>send({t:'state',s:snapshot()}),60); }
+
+function onHostMsg(d){
+  if(!d||typeof d!=='object')return;
+  switch(d.t){
+    case 'welcome':
+      role='player'; $('#hostlink').style.display='none'; setNetBadge();
+      if(!P){ P=newPlayer(net.name); }
+      if(d.lb){lastLB=d.lb;}
+      if(d.started&&!slides.length&&!gameEnded) startPlay(d.set);
+      else if(!slides.length) renderLobby();
+      sendState(); break;
+    case 'reject': net.kicked=true; role=null; try{net.peer.destroy();}catch(e){} renderJoin(d.reason||'The host did not let you in.'); break;
+    case 'start': if(!slides.length&&!P.dq) startPlay(d.set); break;
+    case 'lb': lastLB=d.list||[]; updateLB(); break;
+    case 'kick': kicked(); break;
+    case 'troll': doTroll(d.kind); break;
+    case 'points': if(P&&!P.dq){ addScore(d.delta); toast(d.delta>0?`🎁 The host gave you ${d.delta.toLocaleString()} points!`:`😈 The host took ${Math.abs(d.delta).toLocaleString()} points!`); sendState(); } break;
+    case 'msg': toast('📢 '+String(d.text||'').slice(0,200),'Message from the host'); sfx.ding(); break;
+    case 'unban': store.del('tgTriviaBan'); toast('✅ The host lifted your ban.','You can play in the next game.'); break;
+    case 'end': gameEnded=true; playing=false; T.run=false; exitFS(); lastLB=d.list||lastLB; $('#guard').classList.remove('show'); $('#prank').classList.remove('show'); renderFinalBoard(); break;
+    case 'newgame':
+      if(store.get('tgTriviaBan',null)){ toast('A new game is starting, but you are still banned.'); break; }
+      gameEnded=false; slides=[]; cur=0; playing=false; T.run=false; P=newPlayer(net.name); exitFS(); renderLobby(); sendState(); break;
+  }
+}
+function kicked(){
+  net.kicked=true; playing=false; T.run=false; exitFS(); role=null; setNetBadge();
+  try{net.peer.destroy();}catch(e){}
+  $('#app').classList.add('nopanel');
+  stage.innerHTML=`<div class="results enter" style="justify-content:center"><div class="trophy">👢</div><div class="dq" style="color:var(--pump)">KICKED</div><p style="font-size:19px;opacity:.85">The host removed you from the game.</p><button class="btn ghost" onclick="location.reload()">Back to the join screen</button></div>`;
+  sfx.alarm();
+}
+
+/* ================= LOBBY ================= */
+function renderLobby(){
+  $('#app').classList.add('nopanel'); setTop('Lobby',0,''); P.st='lobby';
+  stage.innerHTML=`
+  <div class="lobby enter">
+    <div class="splash" style="flex:none"><div class="bigicon">🦃</div></div>
+    <h1>You're in, ${esc(P.name)}!</h1>
+    <div class="wait">Waiting for the host to start <span class="dots3"><span>.</span><span>.</span><span>.</span></span></div>
+    <button class="btn primary" id="readyBtn" style="font-size:20px;padding:16px 32px">${P.ready?'✅ Ready!':'🔒 Tap here to go fullscreen and get ready'}</button>
+    <p style="opacity:.7;max-width:520px">Once the game starts, stay in this window. Leaving it even once (switching tabs or apps, or exiting fullscreen) gets you banned.</p>
+    <div class="lobbylist" id="lobbylist"></div>
+  </div>`;
+  $('#readyBtn').onclick=()=>{ enterFS(); P.ready=true; $('#readyBtn').textContent='✅ Ready!'; sfx.ding(); sendState(); };
+  updateLB();
+}
+
+/* ================= LIVE LEADERBOARD (player side) ================= */
+function lbRows(list,limit){
+  const meIdx=list.findIndex(x=>x.cid===CID);
+  let rows=list.map((x,i)=>({...x,rank:i+1}));
+  if(limit&&rows.length>limit){ const top=rows.slice(0,limit); if(meIdx>=limit) top.push(rows[meIdx]); rows=top; }
+  return rows.map(x=>`<div class="lbrow ${x.cid===CID?'me':''} ${x.dq?'ban':''}"><span class="r">${x.rank}</span><span class="n">${esc(x.name)}${x.done?' 🏁':''}${x.dq?' 🚫':''}</span><span class="s">${Number(x.score).toLocaleString()}</span></div>`).join('');
+}
+function updateLB(){
+  const ll=$('#lobbylist'); if(ll) ll.innerHTML=lastLB.map(x=>`<span class="${x.cid===CID?'me':''}">${esc(x.name)}${x.ready?' ✅':''}</span>`).join('');
+  const m=$('#lbmini'); if(m){ const me=lastLB.findIndex(x=>x.cid===CID); m.innerHTML=`<h4><span>🏆 Live leaderboard</span><span>${me>=0?'#'+(me+1)+' of '+lastLB.length:''}</span></h4>${lbRows(lastLB,5)}`; }
+  const r=$('#resultlb'); if(r) r.innerHTML=`<h4 style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:8px">🏆 Live leaderboard</h4>${lbRows(lastLB,0)}`;
+}
+
+/* ================= PLAYER GAME ================= */
+function startPlay(set){
+  if(!P) P=newPlayer(net.name);
+  const reg=shuffle(set.reg).map(i=>REGULAR[i]), dbl=shuffle(set.dbl).map(i=>DOUBLE[i]), fin=FINALS[set.fin];
+  slides=[{type:'splash',kind:'regular'}];
+  reg.forEach((q,i)=>slides.push({type:'q',round:'regular',q,num:i+1,base:BASE}));
+  slides.push({type:'splash',kind:'double'});
+  dbl.forEach((q,i)=>slides.push({type:'q',round:'double',q,num:N_REG+1+i,base:DOUBLE_BASE}));
+  slides.push({type:'splash',kind:'final'},{type:'wager'},{type:'q',round:'final',q:fin,num:50,base:0},{type:'results'});
+  slides.forEach(s=>{if(s.type==='q'){s.order=shuffle([0,1,2,3]);s.done=false;}});
+  cur=0; playing=true; graceUntil=Date.now()+2500;
+  $('#app').classList.remove('nopanel');
+  sfx.fanfare(); confetti(90); show();
+}
+function renderPanel(){
+  if(!P)return;
+  const acc=P.answered?Math.round(P.correct/P.answered*100):0;
+  $('#panel').innerHTML=`
+    <div class="pname">👤 ${esc(P.name)}</div>
+    <div class="scorecard" id="scorecard"><div class="lbl">Score</div><div class="big ${P.score<0?'neg':''}">${P.score.toLocaleString()}</div></div>
+    <div class="stats">
+      <div class="stat"><b>${P.correct}/${P.answered}</b><span>Correct</span></div>
+      <div class="stat fire"><b>${P.streak}🔥</b><span>Streak</span></div>
+      <div class="stat"><b>${acc}%</b><span>Accuracy</span></div>
+      <div class="stat"><b>${P.best}</b><span>Best streak</span></div>
+    </div>
+    <div class="strikes"><span>🛡️ Fair play</span><span>${P.dq?'🚫 Banned':'✅ Clean'}</span></div>
+    <div class="lbmini" id="lbmini"></div>
+    <div class="history">${P.hist.map(h=>`<i class="${h}"></i>`).join('')}</div>
+    <div class="panelfoot">Green = correct · red = wrong or out of time · stay in the game or you're banned</div>`;
+  updateLB();
+}
+function addScore(d){
+  P.score+=d; renderPanel();
+  const el=$('#scorecard'); if(!el)return;
+  el.classList.add(d>=0?'bump':'drop');
+  const f=document.createElement('div');f.className='floatpts'+(d<0?' neg':'');f.textContent=(d>0?'+':'')+d.toLocaleString();el.appendChild(f);
+}
+
+/* timer */
+const T={rem:TIME,run:false,last:0,lastSec:TIME};
+const C=2*Math.PI*62;
+function timerHTML(){return `<div class="timer" id="timer"><svg viewBox="0 0 140 140"><circle class="track" cx="70" cy="70" r="62" fill="none" stroke-width="10"/><circle class="ring" id="ring" cx="70" cy="70" r="62" fill="none" stroke-width="10" stroke-dasharray="${C}"/></svg><div class="num" id="tnum">${TIME}</div></div>`;}
+function drawTimer(){
+  const ring=$('#ring'); if(!ring)return;
+  ring.style.strokeDashoffset=C*(1-T.rem/TIME);
+  $('#tnum').textContent=Math.ceil(T.rem);
+  $('#timer').classList.toggle('warn',T.rem<=5&&T.rem>0&&T.run);
+  const s=slides[cur], w=$('#worth');
+  if(w&&s&&s.base){const pts=speedPts(s.base,T.rem);w.innerHTML=`Worth now<b>${pts.toLocaleString()}</b>`;w.style.setProperty('--p',((pts/s.base-MIN_SHARE)/(1-MIN_SHARE)*100)+'%');}
+}
+function timerStart(){T.rem=TIME;T.lastSec=TIME;T.run=true;T.last=performance.now();drawTimer();requestAnimationFrame(loop);}
+function timerStop(){T.run=false;drawTimer();}
+function loop(){
+  if(!T.run)return;
+  const now=performance.now();T.rem=Math.max(0,T.rem-(now-T.last)/1000);T.last=now;
+  const sec=Math.ceil(T.rem);
+  if(sec<T.lastSec){T.lastSec=sec;sendState();if(sec>0){if(sec<=5)sfx.tick();else if(sec<=10)sfx.tock();}}
+  drawTimer();
+  if(T.rem<=0){T.run=false;drawTimer();timeUp();return;}
+  requestAnimationFrame(loop);
+}
+
+function show(){
+  T.run=false;
+  const s=slides[cur];
+  if(s.type==='splash')renderSplash(s);
+  else if(s.type==='q')renderQ(s);
+  else if(s.type==='wager')renderWager();
+  else renderResults();
+  renderPanel(); stage.scrollTop=0; window.scrollTo(0,0); sendState();
+}
+function next(){ if(cur<slides.length-1&&!gameEnded){ cur++; sfx.whoosh(); show(); } }
+
+function renderSplash(s){
+  P.st='splash';
+  const cfg={
+    regular:{k:'Round 1 · 45 questions',icon:'🍗',h:'The <em>Feast</em>',p:'A correct answer is worth up to 1,000 points. The faster you click, the more you get.',btn:"Let's eat →",tag:'Round 1 · The Feast',n:0,cls:''},
+    double:{k:'Round 2 · 4 questions',icon:'🔥',h:'Double <em>Trouble</em>',p:'These questions are harder and worth up to 2,000 points each. Speed still counts.',btn:'Bring it on →',tag:'Round 2 · Double Trouble',n:45,cls:'double'},
+    final:{k:'Final round · 1 question',icon:'🎲',h:'The Final <em>Gamble</em>',p:'Bet some or all of your points. A right answer wins the bet and a wrong answer loses it.',btn:'Place your bet →',tag:'The Final Gamble',n:49,cls:'final'}
+  }[s.kind];
+  setTop(cfg.tag,cfg.n,cfg.cls);
+  stage.innerHTML=`<div class="splash stagger"><div class="bigicon">${cfg.icon}</div><div class="kicker">${cfg.k}</div><h1>${cfg.h}</h1><p>${cfg.p}</p>
+    <button class="btn primary" id="bNext" style="font-size:20px;padding:16px 34px;margin-top:8px">${cfg.btn}</button></div>`;
+  $('#bNext').onclick=()=>{ if(!document.fullscreenElement&&!document.webkitFullscreenElement) enterFS(); next(); };
+  if(s.kind==='regular')sfx.right(); else {sfx.drum(); if(s.kind==='double')setTimeout(()=>confetti(60),400);}
+}
+
+let frozenUntil=0;
+function renderQ(s){
+  const q=s.q, r=s.round;
+  P.st='answering'; P.cq={num:s.num,q:q.q,base:s.base};
+  setTop(r==='regular'?'Round 1 · The Feast':r==='double'?'Round 2 · Double Trouble':'The Final Gamble', s.num, r==='regular'?'':r);
+  const chip=r==='regular'?'⚡ up to 1,000 pts':r==='double'?'2× · ⚡ up to 2,000 pts':`🎲 Bet: ${P.wager.toLocaleString()}`;
+  stage.innerHTML=`
+  <div class="q ${r} enter">
+    <div class="stamp" id="stamp">TIME'S UP!</div>
+    <div class="qhead"><span class="qnum">Question ${s.num}<small> / 50</small></span><span class="chip">${esc(q.c)}</span><span class="chip pts">${chip}</span></div>
+    <div class="qmain"><div class="tcol">${timerHTML()}${s.base?'<div class="worth" id="worth"></div>':''}</div><h2 class="qtext">${esc(q.q)}</h2></div>
+    <div class="opts stagger" id="opts">${s.order.map((oi,k)=>`<button class="opt" data-k="${k}"><span class="L">${'ABCD'[k]}</span><span>${esc(q.a[oi])}</span></button>`).join('')}</div>
+    <div class="result" id="result"></div>
+    <div class="fact" id="fact">💡 ${esc(q.f)}</div>
+    <div class="nextrow"><button class="btn primary" id="bNext">${r==='final'?'See my results 🏆':'Next question →'}</button></div>
+  </div>`;
+  stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  $('#bNext').onclick=next;
+  drawTimer();
+  setTimeout(()=>{ if(slides[cur]===s&&!s.done&&playing) timerStart(); },450);
+}
+function answer(k){
+  const s=slides[cur]; if(!s||s.type!=='q'||s.done||Date.now()<frozenUntil)return;
+  const left=T.rem; timerStop();
+  finish(s,k,left,null);
+}
+function timeUp(){
+  const s=slides[cur]; if(!s||s.type!=='q'||s.done)return;
+  sfx.buzz(); const st=$('#stamp'); if(st){st.classList.add('show');}
+  finish(s,null,0,'time');
+}
+function finish(s,k,left,reason){
+  s.done=true; s.picked=k;
+  const ok=k!==null&&s.order[k]===0;
+  let pts=0;
+  if(s.round==='final'){ pts=ok?P.wager:-P.wager; }
+  else if(ok){ pts=speedPts(s.base,left); }
+  P.answered++;
+  if(ok){ P.correct++; P.streak++; P.best=Math.max(P.best,P.streak); P.times.push(TIME-left); } else P.streak=0;
+  P.hist.push(ok?'ok':reason==='cheat'?'cheat':'bad');
+  P.round[s.round]+=pts;
+  P.st=ok?'correct':reason==='time'?'timeout':reason==='cheat'?'forfeit':'wrong';
+  P.cq={num:s.num,q:s.q.q,pick:k!==null?s.q.a[s.order[k]]:null,ok,pts,left:Math.ceil(left)};
+  const opts=$('#opts');
+  if(opts){
+    opts.classList.add('done'); opts.classList.remove('frozen');
+    opts.querySelectorAll('.opt').forEach((el,i)=>{const c=s.order[i]===0;el.classList.toggle('correct',c);el.classList.toggle('dim',!c);el.classList.toggle('wrong',i===k&&!c);el.disabled=true;});
+    const w=$('#worth'); if(w)w.remove();
+    const r=$('#result');
+    r.className='result show '+(ok?'ok':'bad');
+    if(s.round==='final') r.innerHTML= ok?`✅ Correct! You win your bet: <strong>+${P.wager.toLocaleString()}</strong>`:`${reason==='time'?'⏰ Time\'s up.':reason==='cheat'?'🚫 You left the game.':'❌ Not quite.'} You lose your bet: <strong>−${P.wager.toLocaleString()}</strong>`;
+    else r.innerHTML= ok?`✅ Correct! <strong>+${pts.toLocaleString()}</strong> <span>answered with ${Math.ceil(left)}s left</span>`
+      : reason==='time'?`⏰ Time's up. No points this time.` : reason==='cheat'?`🚫 You left the game, so this question is forfeited.` : `❌ Not quite. No points this time.`;
+    $('#fact').classList.add('show');
+    $('#bNext').classList.add('show');
+  }
+  if(pts) addScore(pts); else renderPanel();
+  if(ok){ sfx.right(); confetti(s.round==='regular'?(P.streak>=5?110:60):160); }
+  else if(reason!=='time') sfx.wrong();
+  sendState();
+}
+
+/* wager */
+function maxWager(){return Math.max(P.score,BASE);}
+function renderWager(){
+  P.st='wager';
+  setTop('The Final Gamble',49,'final');
+  const max=maxWager(); P.wager=max;
+  stage.innerHTML=`
+  <div class="wager enter">
+    <h1>🎲 Place your bet</h1>
+    <p class="sub">You have <strong>${P.score.toLocaleString()}</strong> points. You can bet up to <strong>${max.toLocaleString()}</strong>${P.score<BASE?' (players with fewer than 1,000 points can still bet 1,000)':''}. The bet starts at all in.</p>
+    <div class="wbox">
+      <div class="wval" id="wval">${max.toLocaleString()}</div>
+      <input type="range" id="wr" min="0" max="${max}" step="${max>=2000?50:10}" value="${max}">
+      <div class="wquick"><button data-p="0">0</button><button data-p=".25">¼</button><button data-p=".5">½</button><button data-p=".75">¾</button><button class="all" data-p="1">ALL IN</button></div>
+    </div>
+    <button class="btn primary" id="bLock" style="font-size:20px;padding:16px 34px">🔒 Lock in my bet →</button>
+  </div>`;
+  const setW=v=>{P.wager=Math.max(0,Math.min(max,Math.round(v)));$('#wval').textContent=P.wager.toLocaleString();$('#wr').value=P.wager;};
+  $('#wr').oninput=e=>setW(+e.target.value);
+  stage.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{setW(max*+b.dataset.p);sfx.ding();});
+  $('#bLock').onclick=()=>{sfx.drum();next();};
+}
+
+/* results */
+function titleFor(sc){return sc>=80000?'🦃 Turkey Titan':sc>=55000?'🎩 Pilgrim Pro':sc>=35000?'🥧 Pie Professor':sc>=15000?'🍗 Gravy Rookie':'🍞 Leftover Nibbler';}
+function renderResults(){
+  playing=false; T.run=false; exitFS();
+  if(!P.dq) P.st='done';
+  setTop('Game over',50,'final');
+  const avg=P.times.length?(P.times.reduce((a,b)=>a+b,0)/P.times.length).toFixed(1):'–';
+  const final=P.dq?0:P.score;
+  const clean=!P.dq;
+  stage.innerHTML=`
+  <div class="results enter">
+    ${P.dq?`<div class="trophy">🚫</div><div class="dq">BANNED</div><p style="font-size:19px;opacity:.85">${esc(P.name)} left the game during play. Final score: 0.</p>`
+    :`<div class="trophy">🏆</div><h1>Nice work, ${esc(P.name)}!</h1><div class="final">${final.toLocaleString()}</div><div class="title">${titleFor(final)}</div>`}
+    <span class="badge ${clean?'clean':'dirty'}">${clean?'Clean game ✅':'🚫 Banned for leaving the game'}</span>
+    <div class="rstats">
+      <div class="stat"><b>${P.correct}/${P.answered}</b><span>Correct</span></div>
+      <div class="stat"><b>${P.best}🔥</b><span>Best streak</span></div>
+      <div class="stat"><b>${avg}s</b><span>Avg answer time</span></div>
+      <div class="stat"><b>${P.round.regular.toLocaleString()}</b><span>Feast points</span></div>
+      <div class="stat"><b>${P.round.double.toLocaleString()}</b><span>Double points</span></div>
+      <div class="stat"><b>${P.round.final>0?'+':''}${P.round.final.toLocaleString()}</b><span>Final gamble</span></div>
+      <div class="stat"><b>${P.answered?Math.round(P.correct/P.answered*100):0}%</b><span>Accuracy</span></div>
+      <div class="stat"><b>${clean?'✅':'🚫'}</b><span>Fair play</span></div>
+    </div>
+    <div class="lbmini resultlb" id="resultlb" style="display:block"></div>
+    <p style="opacity:.7">Waiting for the host to show the final results…</p>
+  </div>`;
+  updateLB();
+  if(!P.dq){sfx.fanfare();confetti(240);setTimeout(()=>confetti(180),1200);} else sfx.alarm();
+  sendState();
+}
+function renderFinalBoard(){
+  $('#app').classList.add('nopanel'); setTop('Final results',50,'final');
+  const L=lastLB.filter(x=>!x.dq), me=lastLB.findIndex(x=>x.cid===CID);
+  const order=[L[1],L[0],L[2]];
+  stage.innerHTML=`
+  <div class="results enter">
+    <div class="trophy">🏆</div>
+    <h1>${L[0]?'Champion: '+esc(L[0].name)+'!':'Game over!'}</h1>
+    ${me>=0?`<div class="title">You finished #${me+1} of ${lastLB.length}${lastLB[me].dq?' (banned)':''}</div>`:''}
+    <div class="podium">${order.map((t,i)=>t?`<div class="pod p${[2,1,3][i]}"><div class="nm">${esc(t.name)}</div><div class="sc">${Number(t.score).toLocaleString()}</div><div class="block">${[2,1,3][i]}</div></div>`:'').join('')}</div>
+    <div class="lbmini resultlb" id="resultlb" style="display:block"></div>
+  </div>`;
+  updateLB(); sfx.fanfare(); confetti(260); setTimeout(()=>confetti(200),1200);
+}
+
+/* ================= TROLLS (player side) ================= */
+function doTroll(kind){
+  if(role!=='player')return;
+  const app=$('#app');
+  const temp=(c,ms)=>{app.classList.remove(c);void app.offsetWidth;app.classList.add(c);setTimeout(()=>app.classList.remove(c),ms);};
+  const label={shake:'🫨 The host is shaking things up!',flip:'🙃 The host flipped your screen!',spin:'🌀 Wheeee!',blur:'🌫️ Who turned on the fog?',invert:'🌈 Crazy colors from the host!',rain:'🦃 It\'s raining turkeys!',gobble:'📢 GOBBLE GOBBLE!',freeze:'🧊 The host froze your answers!',steal:'😈 The host stole 5 seconds!'}[kind];
+  switch(kind){
+    case 'shake': temp('tr-shake',1900); sfx.wrong(); break;
+    case 'flip': temp('tr-flip',6000); break;
+    case 'spin': temp('tr-spin',2000); break;
+    case 'blur': temp('tr-blur',4000); break;
+    case 'invert': temp('tr-invert',5000); break;
+    case 'rain': emojiRain(); sfx.gobble(); break;
+    case 'gobble': sfx.gobble(); setTimeout(sfx.gobble,700); break;
+    case 'freeze': { frozenUntil=Date.now()+4000; const o=$('#opts'); if(o&&!o.classList.contains('done')){o.classList.add('frozen');setTimeout(()=>o.classList.remove('frozen'),4000);} break; }
+    case 'steal': { const s=slides[cur]; if(T.run&&s&&s.type==='q'&&!s.done){T.rem=Math.max(1,T.rem-5);drawTimer();} break; }
+    case 'fakeban': fakeBan(); return;
+    default: return;
+  }
+  if(label) toast(label);
+}
+function emojiRain(){
+  const box=document.createElement('div');box.className='rainbox';
+  const em=['🦃','🦃','🍗','🥧','🦃','🌽'];
+  for(let i=0;i<45;i++){const s=document.createElement('span');s.textContent=em[i%em.length];s.style.left=Math.random()*100+'vw';s.style.fontSize=(26+Math.random()*34)+'px';s.style.animationDuration=(2+Math.random()*2.5)+'s';s.style.animationDelay=(Math.random()*1.5)+'s';box.appendChild(s);}
+  document.body.appendChild(box); setTimeout(()=>box.remove(),6500);
+}
+function fakeBan(){
+  const p=$('#prank');
+  p.innerHTML=`<div style="font-size:72px">🚫</div><div class="big">BANNED</div><p style="font-size:19px;opacity:.85">Cheating detected. Your score has been set to 0.</p>`;
+  p.classList.add('show'); sfx.alarm();
+  setTimeout(()=>{ p.innerHTML=`<div style="font-size:90px">😜</div><div class="big" style="color:var(--gold)">JUST KIDDING!</div><p style="font-size:19px">Love, the host. Keep playing!</p>`; sfx.gobble(); },2600);
+  setTimeout(()=>p.classList.remove('show'),4400);
+}
+
+/* =====================================================================
+   HOST
+   ===================================================================== */
+const H={peer:null,code:null,online:false,players:new Map(),kicked:new Set(),started:false,ended:false,set:null};
+function renderHostHome(){
+  role='host'; $('#hostlink').style.display='none'; $('#app').classList.add('nopanel'); setTop('Host',0,'final');
+  const last=sess.get('tgHostCode');
+  stage.innerHTML=`
+  <div class="lobby enter">
+    <div class="splash" style="flex:none"><div class="bigicon">🎩</div></div>
+    <h1>Host controls unlocked</h1>
+    <p class="wait">Create a game to get a join code. Players open ${RELAY?'this same web address':'this same file'}, enter their name and the code.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="bigstart" id="hCreate" style="font-size:22px;padding:18px 44px">✨ Create a game</button>
+      ${last?`<button class="btn ghost" id="hResume">↩ Reopen game ${esc(last)}</button>`:''}
+    </div>
+    <div id="hErr" style="color:#ff9b9b;min-height:20px"></div>
+  </div>`;
+  $('#hCreate').onclick=()=>hostOpen(rid(5),false);
+  if(last) $('#hResume').onclick=()=>hostOpen(last,true);
+}
+function hostOpen(code,resume,attempt=0){
+  if(!netReady()){ $('#hErr').textContent='Could not load the online game. Check your internet connection and reload.'; return; }
+  try{ if(H.peer&&!H.peer.destroyed) H.peer.destroy(); }catch(e){}
+  H.code=code; H.online=false;
+  const btn=$('#hCreate'); if(btn){btn.disabled=true;btn.textContent='Opening…';}
+  const peer=makePeer(PEER_PREFIX+code,true); H.peer=peer;
+  peer.on('open',()=>{ H.online=true; sess.set('tgHostCode',code); setNetBadge(); if(!$('#pgrid')) renderHostDash(); else hostRefresh(); });
+  peer.on('connection',conn=>{
+    conn.on('data',d=>hostOnData(conn,d));
+    conn.on('close',()=>{ for(const p of H.players.values()) if(p.conn===conn){ p.online=false; updateCard(p); scheduleLB(); } });
+  });
+  peer.on('disconnected',()=>{ H.online=false; setNetBadge(); setTimeout(()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(e){} },1500); });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){
+      if(resume&&attempt<6){ setTimeout(()=>hostOpen(code,true,attempt+1),3000); const h=$('#hErr'); if(h)h.textContent='Reopening… (the old connection is still closing)'; }
+      else hostOpen(rid(5),false);
+      return;
+    }
+    if(e.type==='peer-unavailable') return;  // a player left; harmless
+    if(e.type==='unauthorized'){ const h=$('#hErr'); if(h)h.textContent='The game server rejected the host ID.'; if(btn){btn.disabled=false;btn.textContent='✨ Create a game';} return; }
+    const h=$('#hErr'); if(h){h.textContent='Connection problem: '+e.type; if(btn){btn.disabled=false;btn.textContent='✨ Create a game';}}
+  });
+  setNetBadge();
+}
+function hostSend(p,o){ try{ if(p.conn&&p.conn.open) p.conn.send(o); }catch(e){} }
+function broadcast(o){ for(const p of H.players.values()) if(!p.gone) hostSend(p,o); }
+function lbList(){
+  return [...H.players.values()].filter(p=>!p.gone).map(p=>({cid:p.cid,name:p.name,score:p.s.dq?0:(p.s.score||0),done:p.s.st==='done',dq:!!p.s.dq,ready:!!p.s.ready,online:p.online}))
+    .sort((a,b)=>(a.dq-b.dq)||(b.score-a.score));
+}
+let lbT=0; function scheduleLB(){ if(lbT)return; lbT=setTimeout(()=>{lbT=0; const l=lbList(); broadcast({t:'lb',list:l}); renderHostLB(l);},600); }
+function hostOnData(conn,d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='hello'){
+    const cid=String(d.cid||'').slice(0,20), name=String(d.name||'Player').slice(0,20);
+    if(H.kicked.has(cid)){ try{conn.send({t:'reject',reason:'The host removed you from this game.'});}catch(e){} setTimeout(()=>conn.close(),500); return; }
+    let p=H.players.get(cid);
+    if(!p){ p={cid,name,conn,online:true,s:{name,score:0,st:'lobby',hist:[]},gone:false}; H.players.set(cid,p); toastHost(`👋 ${name} joined`); }
+    else { p.conn=conn; p.online=true; p.name=name; p.gone=false; }
+    conn.send({t:'welcome',started:H.started&&!H.ended,set:H.set,lb:lbList()});
+    updateCard(p); scheduleLB(); hostRefresh(); return;
+  }
+  const p=[...H.players.values()].find(x=>x.conn===conn); if(!p)return;
+  if(d.t==='state'&&d.s){
+    const prevDq=p.s.dq, prevSt=p.s.st;
+    p.s=d.s; p.name=String(d.s.name||p.name).slice(0,20);
+    if(d.s.dq&&!prevDq){ toastHost(`🚫 ${p.name} was BANNED (${d.s.why||'left the game'})`); sfx.alarm(); }
+    if(d.s.st==='done'&&prevSt!=='done') toastHost(`🏁 ${p.name} finished with ${Number(d.s.score).toLocaleString()} pts`);
+    updateCard(p); scheduleLB();
+  }
+}
+function toastHost(t){ if(role==='host') toast(t); }
+
+function renderHostDash(){
+  if(RELAY&&!joinUrls.length) fetch('/api/info').then(r=>r.json()).then(j=>{ joinUrls=j.urls||[]; hostRefresh(); }).catch(()=>{});
+  setTop('Host dashboard',0,'final');
+  stage.innerHTML=`
+  <div class="hdash enter">
+    <div class="hmain">
+      <div class="hhead">
+        <div class="codebox"><span>Join code</span><b>${esc(H.code)}</b></div>
+        <div class="hinfo"><div class="big" id="hcount">0 players</div><div class="hsub" id="hsub"></div></div>
+        <div class="hbtns">
+          <button class="btn primary" id="hStart">▶ Start game</button>
+          <button class="btn gold" id="hEnd">🏁 End game and show results</button>
+          <button class="btn ghost" id="hNew">🔁 New game (same code)</button>
+        </div>
+      </div>
+      <div class="pgrid" id="pgrid"><div class="empty" id="pempty">Waiting for players to join with code <b>${esc(H.code)}</b>…</div></div>
+    </div>
+    <aside class="hside">
+      <h3>🏆 Live leaderboard</h3><ol id="hlb"><li style="opacity:.6">No players yet</li></ol>
+      <h3>😈 Troll everyone</h3>
+      <div class="trolls">${TROLLS.map(([k,e,t])=>`<button data-act="troll" data-k="${k}" data-cid="*" title="${t}">${e}</button>`).join('')}</div>
+      <h3>📢 Send a message</h3>
+      <select id="msgTo"><option value="*">Everyone</option></select>
+      <input id="msgText" maxlength="160" placeholder="Type a message…">
+      <button class="btn primary" id="msgSend">Send</button>
+    </aside>
+  </div>`;
+  $('#hStart').onclick=hostStartGame;
+  $('#hEnd').onclick=hostEndGame;
+  $('#hNew').onclick=hostNewGame;
+  $('#msgSend').onclick=hostMsg; $('#msgText').onkeydown=e=>{if(e.key==='Enter')hostMsg();};
+  for(const p of H.players.values()) updateCard(p);
+  hostRefresh(); renderHostLB(lbList());
+}
+let joinUrls=[];
+function joinHint(){ return RELAY?('Players go to '+(joinUrls.length?joinUrls.join(' or '):location.origin)+' and enter the code.'):'Players open this same file, enter their name and the code.'; }
+function hostRefresh(){
+  if(!$('#pgrid'))return;
+  const ps=[...H.players.values()].filter(p=>!p.gone);
+  $('#hcount').textContent=`${ps.length} player${ps.length===1?'':'s'} · ${ps.filter(p=>p.online).length} online`;
+  $('#hsub').textContent=H.ended?'The game is over. Start a new game when you\'re ready.':H.started?'The game is running. Watch everyone live below.':joinHint();
+  $('#hStart').style.display=(!H.started)?'':'none'; $('#hStart').disabled=ps.length===0;
+  $('#hEnd').style.display=(H.started&&!H.ended)?'':'none';
+  $('#hNew').style.display=(H.ended)?'':'none';
+  const e=$('#pempty'); if(e) e.style.display=ps.length?'none':'';
+  const sel=$('#msgTo'), v=sel.value;
+  sel.innerHTML=`<option value="*">Everyone</option>`+ps.map(p=>`<option value="${esc(p.cid)}">${esc(p.name)}</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===v)?v:'*';
+}
+function statusText(s){
+  const q=s.cq||{};
+  switch(s.st){
+    case 'lobby': return s.ready?'✅ Ready in the lobby':'🟡 In the lobby';
+    case 'splash': return '📖 Reading the round intro';
+    case 'answering': return `⏳ Answering Q${q.num}${s.rem!=null?` · ${s.rem}s left · worth ${q.base?speedPts(q.base,s.rem).toLocaleString():'their bet'}`:''}`;
+    case 'correct': return `✅ Got Q${q.num} right${q.pts?` (+${q.pts.toLocaleString()})`:''}`;
+    case 'wrong': return `❌ Missed Q${q.num}`;
+    case 'timeout': return `⏰ Ran out of time on Q${q.num}`;
+    case 'forfeit': return `🚫 Forfeited Q${q.num}`;
+    case 'wager': return '🎲 Placing their final bet';
+    case 'done': return `🏁 Finished · ${s.correct}/${s.answered} correct`;
+    default: return '…';
+  }
+}
+function updateCard(p){
+  const g=$('#pgrid'); if(!g)return;
+  let el=g.querySelector(`[data-card="${CSS.escape(p.cid)}"]`);
+  if(p.gone){ if(el)el.remove(); hostRefresh(); return; }
+  if(!el){
+    el=document.createElement('div'); el.className='pcard'; el.dataset.card=p.cid;
+    el.innerHTML=`
+      <div class="pc-top"><span class="dot"></span><span class="pc-name"></span><span class="pc-rank"></span><span class="pc-score"></span></div>
+      <div class="pc-status"></div><div class="pc-q"></div><div class="pc-bar"><i></i></div>
+      <div class="pc-meta"><span class="pc-prog"></span><span class="pc-streak"></span></div>
+      <div class="pc-hist"></div>
+      <div class="trolls">${TROLLS.map(([k,e,t])=>`<button data-act="troll" data-k="${k}" data-cid="${esc(p.cid)}" title="${t}">${e}</button>`).join('')}</div>
+      <div class="pc-act">
+        <button data-act="pts" data-v="-500" data-cid="${esc(p.cid)}" title="Take 500 points">−500</button>
+        <button data-act="pts" data-v="500" data-cid="${esc(p.cid)}" title="Give 500 points">+500</button>
+        <button data-act="msgto" data-cid="${esc(p.cid)}" title="Message this player">💬</button>
+        <button class="unban" data-act="unban" data-cid="${esc(p.cid)}" title="Lift their ban for the next game" style="display:none">Unban</button>
+        <button class="kick" data-act="kick" data-cid="${esc(p.cid)}" title="Kick from game">👢 Kick</button>
+      </div>`;
+    g.appendChild(el);
+  }
+  const s=p.s||{};
+  el.querySelector('.pc-name').textContent=p.name;
+  el.querySelector('.pc-score').textContent=(s.dq?0:(s.score||0)).toLocaleString();
+  el.querySelector('.pc-status').textContent=s.dq?`🚫 BANNED: ${s.why||'left the game'}`:statusText(s);
+  const q=s.cq;
+  el.querySelector('.pc-q').textContent=q&&s.st!=='lobby'&&s.st!=='done'?`“${q.q}”${q.pick!=null?` → picked “${q.pick}”`:''}`:'';
+  el.querySelector('.pc-bar i').style.width=(s.st==='answering'&&s.rem!=null?s.rem/TIME*100:0)+'%';
+  el.querySelector('.pc-prog').textContent=`Question ${s.num||0}/50`;
+  el.querySelector('.pc-streak').textContent=s.streak?`${s.streak}🔥 streak`:'';
+  el.querySelector('.pc-hist').innerHTML=(s.hist||[]).map(h=>`<i class="${h==='ok'||h==='bad'||h==='cheat'?h:''}"></i>`).join('');
+  el.querySelector('.unban').style.display=s.dq?'':'none';
+  el.classList.toggle('offline',!p.online);
+  el.classList.toggle('banned',!!s.dq);
+  el.classList.toggle('ok',s.st==='correct');
+  el.classList.toggle('bad',s.st==='wrong'||s.st==='timeout');
+}
+function renderHostLB(l){
+  const o=$('#hlb'); if(!o)return;
+  o.innerHTML=l.length?l.map((x,i)=>`<li class="lbrow ${x.dq?'ban':''}"><span class="r">${i+1}</span><span class="n">${esc(x.name)}${x.done?' 🏁':''}${x.online?'':' (offline)'}</span><span class="s">${x.score.toLocaleString()}</span></li>`).join(''):'<li style="opacity:.6">No players yet</li>';
+  l.forEach((x,i)=>{ const c=document.querySelector(`[data-card="${CSS.escape(x.cid)}"] .pc-rank`); if(c)c.textContent='#'+(i+1); });
+}
+function drawSet(){
+  const pick=(pool,n,key)=>{ let seen=new Set(store.get(key,[])); let fresh=pool.map((q,i)=>i).filter(i=>!seen.has(pool[i].q)); if(fresh.length<n){seen=new Set();fresh=pool.map((q,i)=>i);} const out=shuffle(fresh).slice(0,n); out.forEach(i=>seen.add(pool[i].q)); store.set(key,[...seen]); return out; };
+  return {reg:pick(REGULAR,N_REG,'tgSeenReg'),dbl:pick(DOUBLE,N_DBL,'tgSeenDbl'),fin:pick(FINALS,1,'tgSeenFin')[0]};
+}
+function hostStartGame(){ H.set=drawSet(); H.started=true; H.ended=false; broadcast({t:'start',set:H.set}); sfx.fanfare(); confetti(80); toast('▶ The game has started!'); hostRefresh(); }
+function hostEndGame(){ H.ended=true; const l=lbList();
+  if(RELAY) fetch('/api/results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hostKey,code:H.code,list:l})}).then(r=>{ if(r.ok) toast('💾 Results saved on the game server'); }).catch(()=>{});
+  broadcast({t:'end',list:l}); sfx.fanfare(); confetti(200); toast('🏁 Final results sent to everyone'); hostRefresh(); renderHostLB(l); }
+function hostNewGame(){
+  H.started=false; H.ended=false; H.set=null;
+  for(const p of H.players.values()){ p.s={name:p.name,score:0,st:'lobby',hist:[]}; if(!p.online) p.gone=true; }
+  broadcast({t:'newgame'});
+  $('#pgrid').querySelectorAll('.pcard').forEach(c=>c.remove());
+  for(const p of H.players.values()) updateCard(p);
+  hostRefresh(); scheduleLB(); toast('🔁 Everyone is back in the lobby');
+}
+function hostMsg(){
+  const t=$('#msgText').value.trim(); if(!t)return;
+  const to=$('#msgTo').value;
+  if(to==='*') broadcast({t:'msg',text:t}); else { const p=H.players.get(to); if(p) hostSend(p,{t:'msg',text:t}); }
+  $('#msgText').value=''; toast('📢 Message sent'+(to==='*'?' to everyone':' to '+(H.players.get(to)||{}).name));
+}
+stage.addEventListener('click',e=>{
+  if(role!=='host')return;
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const act=b.dataset.act, cid=b.dataset.cid, p=H.players.get(cid);
+  if(act==='troll'){
+    if(cid==='*') broadcast({t:'troll',kind:b.dataset.k}); else if(p) hostSend(p,{t:'troll',kind:b.dataset.k});
+    b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); sfx.tock();
+  } else if(act==='pts'&&p){ hostSend(p,{t:'points',delta:+b.dataset.v}); sfx.ding(); }
+  else if(act==='msgto'&&p){ $('#msgTo').value=cid; $('#msgText').focus(); }
+  else if(act==='unban'&&p){ hostSend(p,{t:'unban'}); toast(`✅ Ban lifted for ${p.name} (for the next game)`); }
+  else if(act==='kick'&&p){
+    if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent='Sure?'; setTimeout(()=>{b.classList.remove('sure');b.textContent='👢 Kick';},3000); return; }
+    hostSend(p,{t:'kick'}); H.kicked.add(cid); p.gone=true;
+    setTimeout(()=>{ try{p.conn.close();}catch(e){} },400);
+    updateCard(p); scheduleLB(); toast(`👢 ${p.name} was kicked`);
+  }
+});
+addEventListener('beforeunload',e=>{ if(role==='host'&&H.players.size){ e.preventDefault(); e.returnValue=''; } });
+
+/* ================= FAIR-PLAY GUARD (players only) ================= */
+let fsActive=false, graceUntil=0;
+function enterFS(){
+  const el=document.documentElement, req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(req){ try{ graceUntil=Math.max(graceUntil,Date.now()+1200); const p=req.call(el); if(p&&p.then) p.then(()=>{fsActive=true;}).catch(()=>{}); else fsActive=true; }catch(e){} }
+}
+function exitFS(){ fsActive=false; const ex=document.exitFullscreen||document.webkitExitFullscreen; if(document.fullscreenElement||document.webkitFullscreenElement){ try{ex.call(document);}catch(e){} } }
+function violation(why){
+  if(role!=='player'||!playing||!P||P.dq||Date.now()<graceUntil)return;
+  P.strikes++; P.dq=true; P.why=why; P.st='banned';
+  const s=slides[cur];
+  if(s&&s.type==='q'&&!s.done){ T.run=false; finish(s,null,0,'cheat'); }
+  P.score=0; playing=false; renderPanel();
+  store.set('tgTriviaBan',{name:P.name,why,at:new Date().toLocaleString()});
+  sendState(); sfx.alarm();
+  $('#gTitle').textContent='Banned!';
+  $('#gText').innerHTML=`You left the game (<strong>${esc(why)}</strong>). Leaving the game during play means you're out, and your score is now 0.`;
+  $('#gBtn').onclick=()=>{ $('#guard').classList.remove('show'); if(gameEnded) renderFinalBoard(); else { cur=slides.length-1; show(); } };
+  $('#guard').classList.add('show');
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) violation('switched tabs or apps'); });
+window.addEventListener('blur',()=>{ setTimeout(()=>{ if(!document.hasFocus()) violation('clicked outside the game'); },150); });
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{
+  const inFS=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  if(inFS){fsActive=true;return;}
+  if(fsActive){fsActive=false;violation('left fullscreen');}
+}));
+['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{ if(role!=='host'&&e.target.tagName!=='INPUT') e.preventDefault(); }));
+
+/* ================= KEYBOARD (players) ================= */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  const k=e.key.toLowerCase();
+  if(role!=='host'&&(e.ctrlKey||e.metaKey)&&['f','g','c','u','p','s'].includes(k)){e.preventDefault();return;}
+  if(k==='m'){$('#muteBtn').click();return;}
+  if(role!=='player'||!playing)return;
+  const s=slides[cur];
+  if(s.type==='q'&&!s.done){ const map={'1':0,'2':1,'3':2,'4':3,a:0,b:1,c:2,d:3}; if(k in map){answer(map[k]);} return; }
+  if(k==='enter'||k===' '||k==='arrowright'){ e.preventDefault(); if(s.type==='wager') $('#bLock').click(); else if(s.type!=='results') next(); }
+});
+
+renderJoin();
+</script>
+</body>
+</html>
